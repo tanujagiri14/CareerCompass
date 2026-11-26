@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerCompass - Integrated Placement & Higher Education Management System</title>
+  <meta name="description" content="CareerCompass: A centralized campus portal for college students to explore placement opportunities, manage applications, and discover higher education options.">
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- Dynamic Navigation Bar -->
+  <div id="navbarContainer"></div>
+
+  <!-- Hero Section -->
+  <section class="hero-section text-center">
+    <div class="container py-4">
+      <div class="hero-badge">
+        <i class="bi bi-stars text-warning"></i> Campus Placement Season 2026 Live
+      </div>
+      <h1 class="display-4 fw-bold text-white mb-3" style="letter-spacing: -0.03em;">
+        Navigate Your Future with <span style="background: linear-gradient(135deg, #60a5fa, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">CareerCompass</span>
+      </h1>
+      <p class="lead text-light opacity-90 mx-auto mb-4" style="max-width: 760px;">
+        The all-in-one placement and higher education platform for college students. Apply for verified campus recruitment drives, track application stages in real-time, and explore global postgraduate programs.
+      </p>
+
+      <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
+        <a href="/jobs.html" class="btn btn-accent px-4 py-3 shadow-lg fs-6">
+          <i class="bi bi-briefcase-fill me-2"></i> Browse Placement Drives
+        </a>
+        <a href="/higher-ed.html" class="btn btn-outline-light px-4 py-3 fs-6">
+          <i class="bi bi-mortarboard-fill me-2"></i> Explore Higher Education
+        </a>
+        <a href="/login.html" class="btn btn-outline-light px-4 py-3 fs-6 d-none d-md-inline-block">
+          <i class="bi bi-person-circle me-2"></i> Student Portal
+        </a>
+      </div>
+
+      <!-- Quick Metrics Counters -->
+      <div class="row g-3 justify-content-center mt-3 text-start">
+        <div class="col-6 col-md-3">
+          <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.12);">
+            <div class="fs-4 fw-bold text-white" id="statPlaced">94.8%</div>
+            <div class="small text-light opacity-75">Placement Rate</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.12);">
+            <div class="fs-4 fw-bold text-white" id="statCTC">₹28 LPA</div>
+            <div class="small text-light opacity-75">Highest Package</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.12);">
+            <div class="fs-4 fw-bold text-white" id="statCompanies">45+</div>
+            <div class="small text-light opacity-75">Hiring Partners</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.12);">
+            <div class="fs-4 fw-bold text-white" id="statCourses">25+</div>
+            <div class="small text-light opacity-75">Master's Programs</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Live Announcements Ticker -->
+  <section class="py-2 bg-primary text-white">
+    <div class="container d-flex align-items-center gap-3">
+      <span class="badge bg-danger text-uppercase fw-bold"><i class="bi bi-megaphone-fill me-1"></i> Latest Notice</span>
+      <div id="announcementTicker" class="small text-truncate flex-grow-1">
+        Campus Recruitment Season 2026 Officially Open. Please review eligibility criteria on job cards before applying.
+      </div>
+      <a href="/notifications.html" class="text-white text-decoration-underline small fw-semibold">View All</a>
+    </div>
+  </section>
+
+  <!-- Dual Pillar Section: Placements vs Higher Education -->
+  <section class="py-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="badge bg-primary-subtle text-primary text-uppercase px-3 py-2 fw-semibold">Integrated Career Ecosystem</span>
+        <h2 class="fw-bold mt-2">Two Career Paths, One Unified Portal</h2>
+        <p class="text-muted mx-auto" style="max-width: 650px;">
+          Whether you want to enter the tech industry immediately through high-impact recruitment or advance your research with top global graduate schools, CareerCompass guides every step.
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Placement Pillar -->
+        <div class="col-md-6">
+          <div class="card card-custom p-4 h-100 border-top border-4 border-primary">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="stat-icon blue">
+                <i class="bi bi-briefcase-fill"></i>
+              </div>
+              <div>
+                <h4 class="mb-0 fw-bold">Campus Placement Cell</h4>
+                <p class="text-muted small mb-0">Direct corporate hiring drives</p>
+              </div>
+            </div>
+            <p class="text-secondary small">
+              Explore job openings filtered by your CGPA, engineering branch, and technical skill sets. One-click application with full transparency into recruitment rounds.
+            </p>
+            <ul class="list-unstyled small mb-4">
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Instant branch & CGPA eligibility validation</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Live application progress tracking (Shortlisted, Under Review)</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Application deadline countdown alerts</li>
+            </ul>
+            <a href="/jobs.html" class="btn btn-outline-primary mt-auto">
+              Browse Active Drives <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Higher Education Pillar -->
+        <div class="col-md-6">
+          <div class="card card-custom p-4 h-100 border-top border-4 border-info">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="stat-icon purple">
+                <i class="bi bi-mortarboard-fill"></i>
+              </div>
+              <div>
+                <h4 class="mb-0 fw-bold">Higher Education Directory</h4>
+                <p class="text-muted small mb-0">Domestic & International Programs</p>
+              </div>
+            </div>
+            <p class="text-secondary small">
+              Discover M.Tech, MS, and MBA programs from top-ranked universities like IITs, IISc, Stanford, and CMU with details on entrance exams (GATE/GRE) and admission deadlines.
+            </p>
+            <ul class="list-unstyled small mb-4">
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Curated programs across AI, Cybersecurity, and Systems</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Transparent fee structures, scholarships, and fellowships</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Direct links to university official application portals</li>
+            </ul>
+            <a href="/higher-ed.html" class="btn btn-outline-info mt-auto">
+              Explore Universities <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Jobs Preview -->
+  <section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+          <span class="badge bg-primary-subtle text-primary text-uppercase px-2 py-1 small fw-semibold">Hot Openings</span>
+          <h2 class="fw-bold mt-1 mb-0">Featured Placement Opportunities</h2>
+        </div>
+        <a href="/jobs.html" class="btn btn-outline-custom mt-2 mt-md-0">
+          View All Positions <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+
+      <div class="row g-4" id="featuredJobsContainer">
+        <div class="col-12 text-center py-4">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted small mt-2">Loading placement drives...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partner Companies Marquee -->
+  <section class="py-5 bg-light">
+    <div class="container text-center">
+      <p class="text-muted text-uppercase fw-bold small mb-4" style="letter-spacing: 0.1em;">
+        Trusted by Premier Hiring Partners & Universities
+      </p>
+      <div class="d-flex flex-wrap justify-content-center align-items-center gap-4 gap-md-5">
+        <span class="fw-bold fs-4 text-secondary"><i class="bi bi-google text-danger me-1"></i> Google</span>
+        <span class="fw-bold fs-4 text-secondary"><i class="bi bi-microsoft text-primary me-1"></i> Microsoft</span>
+        <span class="fw-bold fs-4 text-secondary"><i class="bi bi-amazon text-warning me-1"></i> Amazon</span>
+        <span class="fw-bold fs-4 text-secondary"><i class="bi bi-building text-success me-1"></i> Deloitte</span>
+        <span class="fw-bold fs-4 text-secondary"><i class="bi bi-laptop text-info me-1"></i> TCS</span>
+        <span class="fw-bold fs-4 text-secondary"><i class="bi bi-cpu text-dark me-1"></i> Infosys</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer-custom">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="brand-icon" style="width: 32px; height: 32px; font-size: 1rem;">
+              <i class="bi bi-compass"></i>
+            </div>
+            <h5 class="text-white mb-0 fw-bold">CareerCompass</h5>
+          </div>
+          <p class="small text-secondary mb-3">
+            An Integrated Placement and Higher Education Management System bridging the gap between student aspirations, campus placements, and global academic achievements.
+          </p>
+          <p class="small text-secondary mb-0">
+            © 2026 CareerCompass Portal. Built for Academic Excellence.
+          </p>
+        </div>
+        <div class="col-6 col-md-3">
+          <h6 class="text-white fw-bold mb-3">Quick Links</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="/jobs.html">Campus Placements</a></li>
+            <li class="mb-2"><a href="/higher-ed.html">Higher Education</a></li>
+            <li class="mb-2"><a href="/login.html">Student Sign In</a></li>
+            <li class="mb-2"><a href="/register.html">Student Registration</a></li>
+            <li class="mb-2"><a href="/login.html?role=admin">Placement Cell Admin</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-4">
+          <h6 class="text-white fw-bold mb-3">Placement Cell Support</h6>
+          <p class="small text-secondary mb-1"><i class="bi bi-geo-alt me-2 text-primary"></i> Central Placement & Career Development Cell</p>
+          <p class="small text-secondary mb-1"><i class="bi bi-envelope me-2 text-primary"></i> placements@careercompass.edu</p>
+          <p class="small text-secondary mb-0"><i class="bi bi-telephone me-2 text-primary"></i> +91 (020) 2550-7000</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    // Load Featured Jobs and Announcements on Landing Page
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        // Load announcements for ticker
+        const notifRes = await apiCall('/announcements');
+        if (notifRes.success && notifRes.announcements.length > 0) {
+          const ticker = document.getElementById('announcementTicker');
+          if (ticker) {
+            ticker.innerText = `${notifRes.announcements[0].title} — ${notifRes.announcements[0].content}`;
+          }
+        }
+
+        // Load 3 active jobs
+        const jobsRes = await apiCall('/jobs?limit=3');
+        const container = document.getElementById('featuredJobsContainer');
+        if (jobsRes.success && jobsRes.jobs.length > 0) {
+          container.innerHTML = jobsRes.jobs.map(job => `
+            <div class="col-md-4">
+              <div class="card card-custom card-hover h-100 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <span class="badge bg-light text-dark border px-2 py-1 small">
+                    <i class="bi bi-briefcase me-1"></i> ${job.employmentType}
+                  </span>
+                  <small class="text-success fw-bold">${job.salaryRange || 'Competitive'}</small>
+                </div>
+                <h5 class="fw-bold mb-1 text-truncate">${job.title}</h5>
+                <p class="text-muted small mb-2">
+                  <i class="bi bi-building me-1"></i> ${job.companyId ? job.companyId.companyName : 'Partner Firm'} &bull;
+                  <i class="bi bi-geo-alt me-1"></i> ${job.location.split(',')[0]}
+                </p>
+                <p class="text-secondary small mb-3 text-truncate" style="max-height: 40px;">
+                  ${job.description}
+                </p>
+                <div class="mb-3">
+                  ${(job.requiredSkills || []).slice(0, 3).map(s => `<span class="skill-tag">${s}</span>`).join('')}
+                </div>
+                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                  <small class="text-muted">${formatDeadline(job.applicationDeadline)}</small>
+                  <a href="/job-details.html?id=${job._id}" class="btn btn-outline-primary btn-sm px-3">
+                    View & Apply
+                  </a>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          container.innerHTML = '<div class="col-12 text-center text-muted">No jobs currently listed.</div>';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

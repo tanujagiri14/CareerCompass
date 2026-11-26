@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications & Announcements - CareerCompass</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-light">
+
+  <!-- Dynamic Navigation Bar -->
+  <div id="navbarContainer"></div>
+
+  <div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">Notifications & Portal Alerts</h2>
+        <p class="text-muted small mb-0">Stay updated on your interview shortlists, deadline reminders, and campus placement announcements</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" id="markAllReadBtn">
+          <i class="bi bi-check2-all me-1"></i> Mark All as Read
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left Column: Personal Alerts -->
+      <div class="col-lg-8">
+        <div class="card card-custom p-4 shadow-sm mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="fw-bold text-primary mb-0">
+              <i class="bi bi-bell-fill me-2"></i> Personal Alerts
+            </h5>
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn btn-outline-secondary active" id="filterAllNotifs">All</button>
+              <button type="button" class="btn btn-outline-secondary" id="filterUnreadNotifs">Unread</button>
+            </div>
+          </div>
+
+          <div id="notificationsList" class="d-flex flex-column gap-2">
+            <div class="text-center py-4 text-muted">
+              <div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading notifications...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Campus Placement Cell Announcements -->
+      <div class="col-lg-4">
+        <div class="card card-custom p-4 shadow-sm">
+          <h5 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+            <i class="bi bi-megaphone-fill me-2"></i> Campus Announcements
+          </h5>
+          <div id="announcementsList" class="d-flex flex-column gap-3">
+            <div class="text-center py-4 text-muted">Loading announcements...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    let allNotifs = [];
+    let showUnreadOnly = false;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.requireAuth()) return;
+
+      await Promise.all([loadNotifications(), loadAnnouncements()]);
+
+      document.getElementById('markAllReadBtn').addEventListener('click', async () => {
+        try {
+          await apiCall('/notifications/read-all', 'PATCH');
+          showToast('All notifications marked as read.', 'success');
+          await loadNotifications();
+          // Update badge
+          const badge = document.getElementById('navNotifBadge');
+          if (badge) badge.classList.add('d-none');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('filterAllNotifs').addEventListener('click', (e) => {
+        document.getElementById('filterAllNotifs').classList.add('active');
+        document.getElementById('filterUnreadNotifs').classList.remove('active');
+        showUnreadOnly = false;
+        renderNotifications();
+      });
+
+      document.getElementById('filterUnreadNotifs').addEventListener('click', (e) => {
+        document.getElementById('filterUnreadNotifs').classList.add('active');
+        document.getElementById('filterAllNotifs').classList.remove('active');
+        showUnreadOnly = true;
+        renderNotifications();
+      });
+    });
+
+    async function loadNotifications() {
+      try {
+        const res = await apiCall('/notifications');
+        if (res.success) {
+          allNotifs = res.notifications || [];
+          renderNotifications();
+        }
+      } catch (err) {
+        document.getElementById('notificationsList').innerHTML = `<p class="text-danger small">${err.message}</p>`;
+      }
+    }
+
+    function renderNotifications() {
+      const container = document.getElementById('notificationsList');
+      let filtered = allNotifs;
+      if (showUnreadOnly) {
+        filtered = allNotifs.filter(n => !n.isRead);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-5">
+            <i class="bi bi-bell-slash fs-2 text-muted d-block mb-2"></i>
+            <p class="text-muted small mb-0">No notifications to display.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const iconTypeMap = {
+        success: 'bi-check-circle-fill text-success',
+        warning: 'bi-exclamation-triangle-fill text-warning',
+        status_change: 'bi-arrow-repeat text-info',
+        deadline: 'bi-alarm-fill text-danger',
+        info: 'bi-info-circle-fill text-primary'
+      };
+
+      container.innerHTML = filtered.map(n => `
+        <div class="p-3 rounded-3 border ${n.isRead ? 'bg-white' : 'bg-primary-subtle border-primary-subtle'} d-flex align-items-start gap-3 transition">
+          <i class="bi ${iconTypeMap[n.type] || iconTypeMap.info} fs-4 mt-1"></i>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+              <h6 class="fw-bold mb-1 text-dark">${n.title}</h6>
+              <small class="text-muted" style="font-size: 0.75rem;">${formatDate(n.createdAt)}</small>
+            </div>
+            <p class="small text-secondary mb-2">${n.message}</p>
+            <div class="d-flex gap-2">
+              ${n.link ? `<a href="${n.link}" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.78rem;">View Details</a>` : ''}
+              ${!n.isRead ? `<button class="btn btn-sm btn-link text-muted py-0 px-1 text-decoration-none" style="font-size: 0.78rem;" onclick="markSingleRead('${n._id}')">Mark as read</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.markSingleRead = async function(id) {
+      try {
+        await apiCall(`/notifications/${id}/read`, 'PATCH');
+        const notif = allNotifs.find(n => n._id === id);
+        if (notif) notif.isRead = true;
+        renderNotifications();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    async function loadAnnouncements() {
+      try {
+        const res = await apiCall('/announcements');
+        const container = document.getElementById('announcementsList');
+        if (res.success && res.announcements.length > 0) {
+          container.innerHTML = res.announcements.map(a => `
+            <div class="p-3 bg-light rounded-3 border">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge ${a.priority === 'urgent' ? 'bg-danger' : a.priority === 'high' ? 'bg-warning text-dark' : 'bg-primary'} small">
+                  ${a.priority.toUpperCase()}
+                </span>
+                <small class="text-muted" style="font-size: 0.75rem;">${formatDate(a.createdAt)}</small>
+              </div>
+              <h6 class="fw-bold text-dark mt-2 mb-1">${a.title}</h6>
+              <p class="small text-secondary mb-0" style="line-height: 1.5;">${a.content}</p>
+            </div>
+          `).join('');
+        } else {
+          container.innerHTML = '<p class="text-muted small text-center py-3">No active announcements.</p>';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>

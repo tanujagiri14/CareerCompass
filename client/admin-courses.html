@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Higher Education Management - CareerCompass Admin</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- Dynamic Navigation Bar -->
+  <div id="navbarContainer"></div>
+
+  <div class="portal-wrapper">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Administrator Portal</div>
+      <a href="/admin-dashboard.html" class="sidebar-link">
+        <i class="bi bi-grid-fill"></i> <span>Dashboard Overview</span>
+      </a>
+      <a href="/admin-students.html" class="sidebar-link">
+        <i class="bi bi-people-fill"></i> <span>Student Accounts</span>
+      </a>
+      <a href="/admin-jobs.html" class="sidebar-link">
+        <i class="bi bi-briefcase-fill"></i> <span>Job Listings</span>
+      </a>
+      <a href="/admin-companies.html" class="sidebar-link">
+        <i class="bi bi-building"></i> <span>Partner Companies</span>
+      </a>
+      <a href="/admin-courses.html" class="sidebar-link active">
+        <i class="bi bi-mortarboard-fill"></i> <span>Higher Education</span>
+      </a>
+      <a href="/admin-applications.html" class="sidebar-link">
+        <i class="bi bi-check2-square"></i> <span>Application Manager</span>
+      </a>
+      <a href="/admin-reports.html" class="sidebar-link">
+        <i class="bi bi-bar-chart-line-fill"></i> <span>Placement Reports</span>
+      </a>
+
+      <div class="mt-auto pt-3 border-top">
+        <a href="javascript:void(0)" onclick="Auth.logout()" class="sidebar-link text-danger">
+          <i class="bi bi-box-arrow-right"></i> <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">Higher Education Management</h2>
+          <p class="text-muted small mb-0">Manage partner universities, postgraduate programs, and admission criteria</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-primary btn-sm" id="createInstBtn">
+            <i class="bi bi-bank me-1"></i> Add Institution
+          </button>
+          <button type="button" class="btn btn-accent btn-sm px-3 shadow-sm" id="createCourseBtn">
+            <i class="bi bi-plus-lg me-1"></i> Add Course Program
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs: Courses vs Institutions -->
+      <ul class="nav nav-tabs mb-4 border-bottom" id="higherEdTabs">
+        <li class="nav-item">
+          <button class="nav-link active fw-bold small text-dark" id="tabCourses" data-bs-toggle="tab" data-bs-target="#coursesPane">
+            <i class="bi bi-journal-bookmark me-1"></i> Degree Programs (<span id="courseCountBadge">0</span>)
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link fw-bold small text-dark" id="tabInsts" data-bs-toggle="tab" data-bs-target="#instsPane">
+            <i class="bi bi-bank me-1"></i> Universities & Institutions (<span id="instCountBadge">0</span>)
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Courses Pane -->
+        <div class="tab-pane fade show active" id="coursesPane">
+          <div class="card card-custom overflow-hidden shadow-sm">
+            <div class="table-responsive">
+              <table class="table-custom mb-0">
+                <thead>
+                  <tr>
+                    <th>Program & Specialization</th>
+                    <th>Institution</th>
+                    <th>Degree</th>
+                    <th>Entrance Exam</th>
+                    <th>Duration</th>
+                    <th>Min CGPA</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="coursesAdminTableBody">
+                  <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">Loading courses...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Institutions Pane -->
+        <div class="tab-pane fade" id="instsPane">
+          <div class="card card-custom overflow-hidden shadow-sm">
+            <div class="table-responsive">
+              <table class="table-custom mb-0">
+                <thead>
+                  <tr>
+                    <th>Institution Name</th>
+                    <th>Location & Country</th>
+                    <th>Ranking</th>
+                    <th>Accreditation</th>
+                    <th>Website</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="instsAdminTableBody">
+                  <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">Loading institutions...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Add / Edit Course -->
+  <div class="modal fade" id="courseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold" id="courseModalTitle">Add Degree Program</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="courseForm">
+            <input type="hidden" id="courseEditId">
+            <div class="row g-3 mb-3">
+              <div class="col-md-7">
+                <label class="form-label">Program Name *</label>
+                <input type="text" class="form-control" id="formCourseName" placeholder="e.g. M.Tech in Artificial Intelligence" required>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label">University / Institution *</label>
+                <select class="form-select" id="formCourseInst" required>
+                  <option value="" disabled selected>Select Institution</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label">Specialization</label>
+                <input type="text" class="form-control" id="formCourseSpec" placeholder="e.g. Machine Learning, Cloud Systems">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Degree Type</label>
+                <select class="form-select" id="formCourseDegree">
+                  <option value="M.Tech" selected>M.Tech</option>
+                  <option value="Master of Science">Master of Science (MS)</option>
+                  <option value="MBA">MBA</option>
+                  <option value="PhD">PhD</option>
+                  <option value="Postgraduate Diploma">Postgraduate Diploma</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Duration</label>
+                <input type="text" class="form-control" id="formCourseDuration" value="2 Years">
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label">Min CGPA Required</label>
+                <input type="number" step="0.1" min="0" max="10" class="form-control" id="formCourseMinCGPA" value="7.0">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Entrance Exam(s)</label>
+                <input type="text" class="form-control" id="formCourseExam" placeholder="e.g. GATE (CS) / GRE">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Approx Fees</label>
+                <input type="text" class="form-control" id="formCourseFees" placeholder="e.g. ₹1.5 Lakhs / yr">
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Admission Deadline</label>
+                <input type="date" class="form-control" id="formCourseDeadline">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Official Course URL</label>
+                <input type="url" class="form-control" id="formCourseUrl" placeholder="https://university.edu/course">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Specific Eligibility Details</label>
+              <textarea class="form-control" id="formCourseDetails" rows="2" placeholder="Qualifying degree branches, cutoffs, fellowship details..."></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-accent btn-sm px-4" id="saveCourseBtn">Save Course Program</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Institution -->
+  <div class="modal fade" id="instModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold" id="instModalTitle">Add University / Institution</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="instForm">
+            <input type="hidden" id="instEditId">
+            <div class="mb-3">
+              <label class="form-label">Institution Name *</label>
+              <input type="text" class="form-control" id="formInstName" placeholder="e.g. Indian Institute of Technology Bombay" required>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label">Location / City *</label>
+                <input type="text" class="form-control" id="formInstLocation" placeholder="e.g. Mumbai, Maharashtra" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Country</label>
+                <input type="text" class="form-control" id="formInstCountry" value="India">
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label">Ranking</label>
+                <input type="text" class="form-control" id="formInstRank" placeholder="e.g. NIRF Rank 3">
+              </div>
+              <div class="col-6">
+                <label class="form-label">Accreditation</label>
+                <input type="text" class="form-control" id="formInstAccred" placeholder="e.g. IoE / NAAC A++">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Official Website URL</label>
+              <input type="url" class="form-control" id="formInstWebsite" placeholder="https://www.iitb.ac.in">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Description Overview</label>
+              <textarea class="form-control" id="formInstDesc" rows="3" placeholder="Brief overview of research facilities and reputation..."></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm px-4" id="saveInstBtn">Save Institution</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    let courseModal = null;
+    let instModal = null;
+    let cachedCourses = [];
+    let cachedInsts = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.requireAuth('admin')) return;
+
+      courseModal = new bootstrap.Modal(document.getElementById('courseModal'));
+      instModal = new bootstrap.Modal(document.getElementById('instModal'));
+
+      await Promise.all([loadInstitutions(), loadCourses()]);
+
+      // Open Add Course
+      document.getElementById('createCourseBtn').addEventListener('click', () => {
+        document.getElementById('courseModalTitle').innerText = 'Add Degree Program';
+        document.getElementById('courseEditId').value = '';
+        document.getElementById('courseForm').reset();
+        courseModal.show();
+      });
+
+      // Open Add Institution
+      document.getElementById('createInstBtn').addEventListener('click', () => {
+        document.getElementById('instModalTitle').innerText = 'Add University / Institution';
+        document.getElementById('instEditId').value = '';
+        document.getElementById('instForm').reset();
+        instModal.show();
+      });
+
+      document.getElementById('saveCourseBtn').addEventListener('click', handleSaveCourse);
+      document.getElementById('saveInstBtn').addEventListener('click', handleSaveInst);
+    });
+
+    async function loadInstitutions() {
+      const tbody = document.getElementById('instsAdminTableBody');
+      try {
+        const res = await apiCall('/institutions');
+        if (res.success) {
+          cachedInsts = res.institutions || [];
+          document.getElementById('instCountBadge').innerText = cachedInsts.length;
+
+          // Populate select in course modal
+          const select = document.getElementById('formCourseInst');
+          select.innerHTML = '<option value="" disabled selected>Select Institution</option>' +
+            cachedInsts.map(i => `<option value="${i._id}">${i.name} (${i.location})</option>`).join('');
+
+          if (cachedInsts.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No institutions registered.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = cachedInsts.map(i => `
+            <tr>
+              <td><span class="fw-bold text-dark">${i.name}</span></td>
+              <td><small>${i.location}, ${i.country}</small></td>
+              <td><span class="badge bg-light text-dark border small">${i.ranking || 'Ranked'}</span></td>
+              <td><small class="text-muted">${i.accreditation || '-'}</small></td>
+              <td>${i.website ? `<a href="${i.website}" target="_blank" class="small text-primary"><i class="bi bi-box-arrow-up-right me-1"></i> Visit</a>` : '-'}</td>
+              <td class="text-end">
+                <button class="btn btn-outline-primary btn-sm px-2 me-1" onclick="editInstitution('${i._id}')"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-outline-danger btn-sm px-2" onclick="deleteInstitution('${i._id}')"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+          `).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadCourses() {
+      const tbody = document.getElementById('coursesAdminTableBody');
+      try {
+        const res = await apiCall('/courses?limit=100');
+        if (res.success) {
+          cachedCourses = res.courses || [];
+          document.getElementById('courseCountBadge').innerText = cachedCourses.length;
+
+          if (cachedCourses.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No degree programs found.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = cachedCourses.map(c => {
+            const inst = c.institutionId || {};
+            const elig = c.eligibility || {};
+
+            return `
+              <tr>
+                <td>
+                  <div class="fw-bold text-dark">${c.courseName}</div>
+                  <small class="text-muted">Specialization: ${c.specialization || 'General'}</small>
+                </td>
+                <td><span class="small fw-semibold text-dark">${inst.name || '-'}</span></td>
+                <td><span class="badge bg-light text-primary border small">${c.degreeType || 'Degree'}</span></td>
+                <td><span class="small text-muted">${c.entranceExam || 'GATE'}</span></td>
+                <td><span class="small">${c.duration || '2 Years'}</span></td>
+                <td><span class="badge bg-light text-dark border">${elig.minCGPA || 6.5}</span></td>
+                <td class="text-end">
+                  <button class="btn btn-outline-primary btn-sm px-2 me-1" onclick="editCourse('${c._id}')"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-outline-danger btn-sm px-2" onclick="deleteCourse('${c._id}')"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    window.editCourse = function(id) {
+      const c = cachedCourses.find(x => x._id === id);
+      if (!c) return;
+
+      document.getElementById('courseModalTitle').innerText = 'Edit Degree Program';
+      document.getElementById('courseEditId').value = c._id;
+      document.getElementById('formCourseName').value = c.courseName;
+      document.getElementById('formCourseInst').value = c.institutionId?._id || c.institutionId;
+      document.getElementById('formCourseSpec').value = c.specialization || '';
+      document.getElementById('formCourseDegree').value = c.degreeType || 'M.Tech';
+      document.getElementById('formCourseDuration').value = c.duration || '2 Years';
+      document.getElementById('formCourseMinCGPA').value = c.eligibility?.minCGPA || 6.5;
+      document.getElementById('formCourseExam').value = c.entranceExam || '';
+      document.getElementById('formCourseFees').value = c.fees || '';
+      if (c.admissionDeadline) {
+        document.getElementById('formCourseDeadline').value = new Date(c.admissionDeadline).toISOString().split('T')[0];
+      }
+      document.getElementById('formCourseUrl').value = c.websiteUrl || '';
+      document.getElementById('formCourseDetails').value = c.eligibility?.details || '';
+
+      courseModal.show();
+    };
+
+    async function handleSaveCourse() {
+      const id = document.getElementById('courseEditId').value;
+      const courseName = document.getElementById('formCourseName').value.trim();
+      const institutionId = document.getElementById('formCourseInst').value;
+      const specialization = document.getElementById('formCourseSpec').value.trim();
+      const degreeType = document.getElementById('formCourseDegree').value;
+      const duration = document.getElementById('formCourseDuration').value.trim();
+      const minCGPA = document.getElementById('formCourseMinCGPA').value;
+      const entranceExam = document.getElementById('formCourseExam').value.trim();
+      const fees = document.getElementById('formCourseFees').value.trim();
+      const admissionDeadline = document.getElementById('formCourseDeadline').value;
+      const websiteUrl = document.getElementById('formCourseUrl').value.trim();
+      const details = document.getElementById('formCourseDetails').value.trim();
+
+      if (!courseName || !institutionId) {
+        alert('Course name and institution are required.');
+        return;
+      }
+
+      const payload = {
+        courseName,
+        institutionId,
+        specialization,
+        degreeType,
+        duration,
+        minCGPA: parseFloat(minCGPA) || 6.0,
+        entranceExam,
+        fees,
+        admissionDeadline: admissionDeadline || null,
+        websiteUrl,
+        details
+      };
+
+      try {
+        if (id) {
+          const res = await apiCall(`/courses/${id}`, 'PUT', payload);
+          if (res.success) showToast('Program updated successfully!', 'success');
+        } else {
+          const res = await apiCall('/courses', 'POST', payload);
+          if (res.success) showToast('New higher education program added!', 'success');
+        }
+        courseModal.hide();
+        await loadCourses();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    window.deleteCourse = async function(id) {
+      if (!confirm('Are you sure you want to delete this course?')) return;
+      try {
+        const res = await apiCall(`/courses/${id}`, 'DELETE');
+        if (res.success) {
+          showToast('Course program deleted.', 'success');
+          await loadCourses();
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    window.editInstitution = function(id) {
+      const inst = cachedInsts.find(x => x._id === id);
+      if (!inst) return;
+
+      document.getElementById('instModalTitle').innerText = 'Edit University / Institution';
+      document.getElementById('instEditId').value = inst._id;
+      document.getElementById('formInstName').value = inst.name;
+      document.getElementById('formInstLocation').value = inst.location;
+      document.getElementById('formInstCountry').value = inst.country || 'India';
+      document.getElementById('formInstRank').value = inst.ranking || '';
+      document.getElementById('formInstAccred').value = inst.accreditation || '';
+      document.getElementById('formInstWebsite').value = inst.website || '';
+      document.getElementById('formInstDesc').value = inst.description || '';
+
+      instModal.show();
+    };
+
+    async function handleSaveInst() {
+      const id = document.getElementById('instEditId').value;
+      const name = document.getElementById('formInstName').value.trim();
+      const location = document.getElementById('formInstLocation').value.trim();
+      const country = document.getElementById('formInstCountry').value.trim();
+      const ranking = document.getElementById('formInstRank').value.trim();
+      const accreditation = document.getElementById('formInstAccred').value.trim();
+      const website = document.getElementById('formInstWebsite').value.trim();
+      const description = document.getElementById('formInstDesc').value.trim();
+
+      if (!name || !location) {
+        alert('Name and location are required.');
+        return;
+      }
+
+      const payload = { name, location, country, ranking, accreditation, website, description };
+
+      try {
+        if (id) {
+          const res = await apiCall(`/institutions/${id}`, 'PUT', payload);
+          if (res.success) showToast('Institution updated successfully!', 'success');
+        } else {
+          const res = await apiCall('/institutions', 'POST', payload);
+          if (res.success) showToast('New institution registered!', 'success');
+        }
+        instModal.hide();
+        await loadInstitutions();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    window.deleteInstitution = async function(id) {
+      if (!confirm('Are you sure you want to delete this institution? All its associated courses will also be removed.')) return;
+      try {
+        const res = await apiCall(`/institutions/${id}`, 'DELETE');
+        if (res.success) {
+          showToast('Institution and courses deleted.', 'success');
+          await Promise.all([loadInstitutions(), loadCourses()]);
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Placements & Jobs - CareerCompass</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- Dynamic Navigation Bar -->
+  <div id="navbarContainer"></div>
+
+  <!-- Header Banner -->
+  <header class="bg-white border-bottom py-4">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">Campus Placement Drives</h2>
+          <p class="text-muted small mb-0">
+            Explore verified corporate recruitment drives, internships, and associate engineer positions.
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/applications.html" class="btn btn-outline-custom btn-sm">
+            <i class="bi bi-briefcase me-1"></i> Track My Applications
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter & Search Section -->
+  <div class="container py-4">
+    <div class="card card-custom p-3 mb-4 shadow-sm">
+      <div class="row g-3">
+        <!-- Search Query -->
+        <div class="col-md-4">
+          <label class="form-label small text-muted">Search Job or Company</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control border-start-0" id="searchKeyword" placeholder="e.g. Software Engineer, Google...">
+          </div>
+        </div>
+
+        <!-- Employment Type -->
+        <div class="col-md-2 col-6">
+          <label class="form-label small text-muted">Type</label>
+          <select class="form-select" id="filterType">
+            <option value="all">All Types</option>
+            <option value="Full-time">Full-time</option>
+            <option value="Internship">Internship</option>
+            <option value="Contract">Contract</option>
+          </select>
+        </div>
+
+        <!-- Location -->
+        <div class="col-md-2 col-6">
+          <label class="form-label small text-muted">Location</label>
+          <input type="text" class="form-control" id="filterLocation" placeholder="e.g. Bengaluru, Pune">
+        </div>
+
+        <!-- Skills Filter -->
+        <div class="col-md-2 col-6">
+          <label class="form-label small text-muted">Required Skill</label>
+          <input type="text" class="form-control" id="filterSkill" placeholder="e.g. Python, React">
+        </div>
+
+        <!-- Actions -->
+        <div class="col-md-2 col-6 d-flex align-items-end gap-2">
+          <button class="btn btn-accent w-100" id="applyFilterBtn">
+            <i class="bi bi-funnel"></i> Filter
+          </button>
+          <button class="btn btn-outline-secondary" id="resetFilterBtn" title="Reset Filters">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Overview -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="text-muted small" id="jobsCountText">Showing active opportunities...</span>
+      <div class="d-flex align-items-center gap-2">
+        <label class="small text-muted mb-0">Sort By:</label>
+        <select class="form-select form-select-sm" id="sortBySelect" style="width: 150px;">
+          <option value="newest" selected>Newest First</option>
+          <option value="deadline">Closing Soonest</option>
+          <option value="title">Job Title (A-Z)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Jobs Grid -->
+    <div class="row g-4" id="jobsGrid">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted small mt-2">Fetching placement opportunities...</p>
+      </div>
+    </div>
+
+    <!-- Pagination Controls -->
+    <nav class="mt-5 d-flex justify-content-center" id="paginationNav">
+      <ul class="pagination pagination-sm" id="paginationList"></ul>
+    </nav>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    let currentPage = 1;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadJobs();
+
+      document.getElementById('applyFilterBtn').addEventListener('click', () => {
+        currentPage = 1;
+        loadJobs();
+      });
+
+      document.getElementById('resetFilterBtn').addEventListener('click', () => {
+        document.getElementById('searchKeyword').value = '';
+        document.getElementById('filterType').value = 'all';
+        document.getElementById('filterLocation').value = '';
+        document.getElementById('filterSkill').value = '';
+        document.getElementById('sortBySelect').value = 'newest';
+        currentPage = 1;
+        loadJobs();
+      });
+
+      document.getElementById('searchKeyword').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          currentPage = 1;
+          loadJobs();
+        }
+      });
+
+      document.getElementById('sortBySelect').addEventListener('change', () => {
+        currentPage = 1;
+        loadJobs();
+      });
+    });
+
+    async function loadJobs() {
+      const search = document.getElementById('searchKeyword').value.trim();
+      const employmentType = document.getElementById('filterType').value;
+      const location = document.getElementById('filterLocation').value.trim();
+      const skill = document.getElementById('filterSkill').value.trim();
+      const sortBy = document.getElementById('sortBySelect').value;
+
+      const grid = document.getElementById('jobsGrid');
+      grid.innerHTML = `
+        <div class="col-12 text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted small mt-2">Loading placement drives...</p>
+        </div>
+      `;
+
+      try {
+        const queryParams = new URLSearchParams({
+          page: currentPage,
+          limit: 9,
+          sortBy
+        });
+
+        if (search) queryParams.append('search', search);
+        if (employmentType && employmentType !== 'all') queryParams.append('employmentType', employmentType);
+        if (location) queryParams.append('location', location);
+        if (skill) queryParams.append('skill', skill);
+
+        const res = await apiCall(`/jobs?${queryParams.toString()}`);
+
+        if (res.success) {
+          document.getElementById('jobsCountText').innerText = `Showing ${res.count} of ${res.total} active opportunities`;
+
+          if (res.jobs.length === 0) {
+            grid.innerHTML = `
+              <div class="col-12">
+                <div class="empty-state">
+                  <div class="empty-state-icon">
+                    <i class="bi bi-briefcase"></i>
+                  </div>
+                  <h5 class="fw-bold">No placement drives match your criteria</h5>
+                  <p class="text-muted small">Try adjusting your search keywords, location, or required skill filters.</p>
+                  <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('resetFilterBtn').click()">Reset Filters</button>
+                </div>
+              </div>
+            `;
+            document.getElementById('paginationList').innerHTML = '';
+            return;
+          }
+
+          grid.innerHTML = res.jobs.map(job => {
+            const compName = job.companyId ? job.companyId.companyName : 'Partner Firm';
+            const compLogo = job.companyId?.logo;
+            const applied = job.userApplication && job.userApplication.hasApplied;
+            const statusBadge = applied ? renderStatusBadge(job.userApplication.status) : '';
+            const minCGPA = job.eligibilityCriteria?.minCGPA || 0;
+
+            return `
+              <div class="col-md-6 col-lg-4">
+                <div class="card card-custom card-hover h-100 p-4 d-flex flex-column">
+                  <div class="d-flex align-items-start justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="rounded-3 bg-light border p-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        ${compLogo ? `<img src="${compLogo}" alt="${compName}" style="max-width: 100%; max-height: 100%;" onerror="this.outerHTML='<i class=\\'bi bi-building fs-4 text-secondary\\'></i>'">` : `<i class="bi bi-building fs-4 text-secondary"></i>`}
+                      </div>
+                      <div>
+                        <h6 class="fw-bold mb-0 text-dark">${compName}</h6>
+                        <small class="text-muted"><i class="bi bi-geo-alt"></i> ${job.location.split(',')[0]}</small>
+                      </div>
+                    </div>
+                    <span class="badge bg-light text-dark border small">${job.employmentType}</span>
+                  </div>
+
+                  <h5 class="fw-bold mb-1">
+                    <a href="/job-details.html?id=${job._id}" class="text-dark hover-primary">${job.title}</a>
+                  </h5>
+
+                  <div class="text-success fw-bold small mb-2">
+                    <i class="bi bi-cash-stack me-1"></i> ${job.salaryRange || 'Competitive CTC'}
+                  </div>
+
+                  <p class="text-secondary small mb-3 text-truncate" style="max-height: 40px;">
+                    ${job.description}
+                  </p>
+
+                  <div class="mb-3">
+                    ${(job.requiredSkills || []).slice(0, 4).map(s => `<span class="skill-tag">${s}</span>`).join('')}
+                    ${(job.requiredSkills || []).length > 4 ? `<span class="badge bg-light text-muted small">+${job.requiredSkills.length - 4}</span>` : ''}
+                  </div>
+
+                  <div class="p-2 rounded bg-light border small text-muted mb-3">
+                    <i class="bi bi-mortarboard me-1 text-primary"></i> Min CGPA: <strong>${minCGPA > 0 ? minCGPA : 'No Cutoff'}</strong> &bull;
+                    <span>${job.eligibilityCriteria?.minQualification || 'B.Tech/BE'}</span>
+                  </div>
+
+                  <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                    <small>${formatDeadline(job.applicationDeadline)}</small>
+                    ${
+                      applied
+                        ? statusBadge
+                        : `<a href="/job-details.html?id=${job._id}" class="btn btn-outline-primary btn-sm px-3">
+                            Apply <i class="bi bi-arrow-right"></i>
+                          </a>`
+                    }
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          renderPagination(res.totalPages, res.currentPage);
+        }
+      } catch (err) {
+        grid.innerHTML = `<div class="col-12 text-center text-danger py-4">Failed to load jobs: ${err.message}</div>`;
+      }
+    }
+
+    function renderPagination(totalPages, activePage) {
+      const pList = document.getElementById('paginationList');
+      if (totalPages <= 1) {
+        pList.innerHTML = '';
+        return;
+      }
+
+      let html = '';
+      for (let i = 1; i <= totalPages; i++) {
+        html += `
+          <li class="page-item ${i === activePage ? 'active' : ''}">
+            <a class="page-link" href="javascript:void(0)" onclick="goToPage(${i})">${i}</a>
+          </li>
+        `;
+      }
+      pList.innerHTML = html;
+    }
+
+    window.goToPage = function(page) {
+      currentPage = page;
+      loadJobs();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  </script>
+</body>
+</html>

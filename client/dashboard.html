@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - CareerCompass</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- Dynamic Navigation Bar -->
+  <div id="navbarContainer"></div>
+
+  <div class="portal-wrapper">
+    <!-- Student Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Student Portal</div>
+      <a href="/dashboard.html" class="sidebar-link active">
+        <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+      </a>
+      <a href="/profile.html" class="sidebar-link">
+        <i class="bi bi-person-badge"></i> <span>My Profile</span>
+      </a>
+      <a href="/jobs.html" class="sidebar-link">
+        <i class="bi bi-briefcase"></i> <span>Campus Drives</span>
+      </a>
+      <a href="/applications.html" class="sidebar-link">
+        <i class="bi bi-journal-check"></i> <span>My Applications</span>
+      </a>
+      <a href="/higher-ed.html" class="sidebar-link">
+        <i class="bi bi-mortarboard"></i> <span>Higher Education</span>
+      </a>
+      <a href="/notifications.html" class="sidebar-link">
+        <i class="bi bi-bell"></i> <span>Notifications</span>
+      </a>
+
+      <div class="mt-auto pt-3 border-top">
+        <a href="javascript:void(0)" onclick="Auth.logout()" class="sidebar-link text-danger">
+          <i class="bi bi-box-arrow-right"></i> <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Portal Content -->
+    <main class="portal-body">
+      <!-- Welcome Header -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold mb-1" id="welcomeMsg">Welcome, Student! 👋</h2>
+          <p class="text-muted small mb-0" id="subWelcome">
+            National Institute of Technology &bull; Placement Season 2026
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/jobs.html" class="btn btn-accent btn-sm px-3">
+            <i class="bi bi-search me-1"></i> Browse Jobs
+          </a>
+          <a href="/higher-ed.html" class="btn btn-outline-custom btn-sm px-3">
+            <i class="bi bi-mortarboard me-1"></i> Explore Degrees
+          </a>
+        </div>
+      </div>
+
+      <!-- Profile Completion Banner -->
+      <div class="card card-custom p-3 p-md-4 mb-4 border-start border-4 border-primary">
+        <div class="row align-items-center g-3">
+          <div class="col-md-8">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="fw-bold text-dark small">
+                <i class="bi bi-shield-check text-primary me-1"></i> Profile Completion Status
+              </span>
+              <span class="fw-bold text-primary small" id="completionText">0% Completed</span>
+            </div>
+            <div class="progress progress-custom">
+              <div id="completionBar" class="progress-bar progress-bar-custom" style="width: 0%"></div>
+            </div>
+            <small class="text-muted mt-2 d-block" id="completionHint">
+              Complete your profile skills, CGPA, and resume to maximize your placement chances.
+            </small>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <a href="/profile.html" class="btn btn-outline-primary btn-sm px-3">
+              <i class="bi bi-pencil-square me-1"></i> Update Profile
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Statistics Counters -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <i class="bi bi-briefcase-fill"></i>
+            </div>
+            <div>
+              <div class="stat-val" id="dashTotalJobs">-</div>
+              <div class="stat-label">Available Jobs</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon navy">
+              <i class="bi bi-send-fill"></i>
+            </div>
+            <div>
+              <div class="stat-val" id="dashSubmitted">-</div>
+              <div class="stat-label">Applications Sent</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon purple">
+              <i class="bi bi-star-fill"></i>
+            </div>
+            <div>
+              <div class="stat-val" id="dashShortlisted">-</div>
+              <div class="stat-label">Shortlisted</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon amber">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+              <div class="stat-val" id="dashDeadlines">-</div>
+              <div class="stat-label">Closing Soon</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Grid -->
+      <div class="row g-4">
+        <!-- Recently Posted Jobs -->
+        <div class="col-lg-8">
+          <div class="card card-custom h-100">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+              <h5 class="fw-bold mb-0">
+                <i class="bi bi-fire text-danger me-2"></i> Recently Posted Placement Drives
+              </h5>
+              <a href="/jobs.html" class="small fw-semibold text-primary">View All <i class="bi bi-chevron-right"></i></a>
+            </div>
+            <div class="card-body p-0">
+              <div id="recentJobsList" class="list-group list-group-flush">
+                <div class="p-4 text-center text-muted">
+                  <div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading opportunities...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Widgets: Deadlines & Notifications -->
+        <div class="col-lg-4">
+          <!-- Upcoming Deadlines -->
+          <div class="card card-custom mb-4">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+              <h6 class="fw-bold mb-0">
+                <i class="bi bi-alarm text-warning me-2"></i> Upcoming Deadlines
+              </h6>
+            </div>
+            <div class="card-body p-0">
+              <ul class="list-group list-group-flush" id="deadlineList">
+                <li class="list-group-item text-center text-muted small py-3">Loading deadlines...</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Recent Notifications -->
+          <div class="card card-custom">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+              <h6 class="fw-bold mb-0">
+                <i class="bi bi-bell text-primary me-2"></i> Alerts & Notices
+              </h6>
+              <a href="/notifications.html" class="small text-muted">History</a>
+            </div>
+            <div class="card-body p-0">
+              <ul class="list-group list-group-flush" id="dashboardNotifList">
+                <li class="list-group-item text-center text-muted small py-3">Loading notices...</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommended Higher Education Programs -->
+      <div class="card card-custom mt-4">
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0">
+            <i class="bi bi-mortarboard-fill text-info me-2"></i> Recommended Higher Education Programs
+          </h5>
+          <a href="/higher-ed.html" class="small fw-semibold text-primary">Discover More <i class="bi bi-chevron-right"></i></a>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-3" id="recommendedCourses">
+            <div class="col-12 text-center text-muted py-3">Loading programs...</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.requireAuth('student')) return;
+
+      const user = Auth.getUser();
+      if (user) {
+        document.getElementById('welcomeMsg').innerText = `Welcome, ${user.name.split(' ')[0]}! 👋`;
+      }
+
+      try {
+        // 1. Fetch Profile & Completion
+        const profRes = await apiCall('/students/profile');
+        if (profRes.success && profRes.profile) {
+          Auth.setProfile(profRes.profile);
+          const pct = profRes.completionPercentage || 0;
+          document.getElementById('completionBar').style.width = `${pct}%`;
+          document.getElementById('completionText').innerText = `${pct}% Completed`;
+          
+          if (pct === 100) {
+            document.getElementById('completionHint').innerText = 'Awesome! Your profile is 100% complete with skills, academic records, and resume.';
+          } else if (!profRes.profile.resumeUrl) {
+            document.getElementById('completionHint').innerText = 'Upload your resume PDF to complete your profile and apply seamlessly.';
+          }
+
+          if (profRes.profile.department) {
+            document.getElementById('subWelcome').innerText = `${profRes.profile.college || 'National Institute of Technology'} &bull; ${profRes.profile.department}`;
+          }
+        }
+
+        // 2. Fetch Jobs
+        const jobsRes = await apiCall('/jobs?limit=5');
+        if (jobsRes.success) {
+          document.getElementById('dashTotalJobs').innerText = jobsRes.total || jobsRes.jobs.length;
+
+          // Render Recent Jobs List
+          const jobsList = document.getElementById('recentJobsList');
+          if (jobsRes.jobs.length === 0) {
+            jobsList.innerHTML = '<div class="p-4 text-center text-muted">No active drives posted yet.</div>';
+          } else {
+            jobsList.innerHTML = jobsRes.jobs.map(job => {
+              const compName = job.companyId ? job.companyId.companyName : 'Partner Firm';
+              const applied = job.userApplication && job.userApplication.hasApplied;
+              const statusBadge = applied ? renderStatusBadge(job.userApplication.status) : '';
+
+              return `
+                <div class="list-group-item p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-light border p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                      <i class="bi bi-building fs-5 text-secondary"></i>
+                    </div>
+                    <div>
+                      <h6 class="fw-bold mb-0 text-dark">
+                        <a href="/job-details.html?id=${job._id}" class="text-dark">${job.title}</a>
+                      </h6>
+                      <small class="text-muted">
+                        ${compName} &bull; ${job.location.split(',')[0]} &bull;
+                        <span class="text-success fw-semibold">${job.salaryRange}</span>
+                      </small>
+                    </div>
+                  </div>
+
+                  <div class="d-flex align-items-center gap-2">
+                    ${applied ? statusBadge : `<span class="badge bg-light text-dark border small">${job.employmentType}</span>`}
+                    <a href="/job-details.html?id=${job._id}" class="btn btn-outline-primary btn-sm px-3">
+                      ${applied ? 'View Details' : 'Details & Apply'}
+                    </a>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+
+          // Populate Upcoming Deadlines sidebar
+          const deadlineList = document.getElementById('deadlineList');
+          const closingSoon = jobsRes.jobs.filter(j => {
+            const diff = new Date(j.applicationDeadline) - new Date();
+            return diff > 0 && diff < (15 * 24 * 60 * 60 * 1000);
+          });
+
+          document.getElementById('dashDeadlines').innerText = closingSoon.length;
+
+          if (closingSoon.length === 0) {
+            deadlineList.innerHTML = '<li class="list-group-item text-muted text-center py-3 small">No urgent deadlines closing this week.</li>';
+          } else {
+            deadlineList.innerHTML = closingSoon.slice(0, 4).map(j => `
+              <li class="list-group-item p-3">
+                <div class="fw-semibold small text-truncate">${j.title}</div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <small class="text-muted">${j.companyId ? j.companyId.companyName : ''}</small>
+                  <small>${formatDeadline(j.applicationDeadline)}</small>
+                </div>
+              </li>
+            `).join('');
+          }
+        }
+
+        // 3. Fetch Student's Submitted Applications
+        const appRes = await apiCall('/applications/my');
+        if (appRes.success) {
+          document.getElementById('dashSubmitted').innerText = appRes.count;
+          const shortlisted = appRes.applications.filter(a => a.status === 'Shortlisted' || a.status === 'Selected').length;
+          document.getElementById('dashShortlisted').innerText = shortlisted;
+        }
+
+        // 4. Fetch Recent Notifications
+        const notifRes = await apiCall('/notifications?limit=3');
+        if (notifRes.success) {
+          const nList = document.getElementById('dashboardNotifList');
+          if (notifRes.notifications.length === 0) {
+            nList.innerHTML = '<li class="list-group-item text-center text-muted small py-3">No new notifications.</li>';
+          } else {
+            nList.innerHTML = notifRes.notifications.map(n => `
+              <li class="list-group-item p-3">
+                <div class="fw-semibold small text-dark">${n.title}</div>
+                <div class="small text-muted mt-1 text-truncate">${n.message}</div>
+                <small class="text-secondary opacity-75">${formatDate(n.createdAt)}</small>
+              </li>
+            `).join('');
+          }
+        }
+
+        // 5. Fetch Recommended Higher Ed Courses
+        const coursesRes = await apiCall('/courses?limit=3');
+        if (coursesRes.success) {
+          const cContainer = document.getElementById('recommendedCourses');
+          if (coursesRes.courses.length === 0) {
+            cContainer.innerHTML = '<div class="col-12 text-center text-muted">No courses currently listed.</div>';
+          } else {
+            cContainer.innerHTML = coursesRes.courses.map(c => `
+              <div class="col-md-4">
+                <div class="card card-custom p-3 h-100 bg-light border">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-white text-primary border small">${c.degreeType || 'Master'}</span>
+                    <small class="text-muted"><i class="bi bi-clock"></i> ${c.duration}</small>
+                  </div>
+                  <h6 class="fw-bold text-dark mb-1">${c.courseName}</h6>
+                  <p class="small text-muted mb-2">
+                    <i class="bi bi-bank me-1"></i> ${c.institutionId ? c.institutionId.name : 'University'}
+                  </p>
+                  <p class="small text-secondary mb-3">
+                    Exam: <strong>${c.entranceExam || 'GATE / Direct'}</strong> &bull; Min CGPA: <strong>${c.eligibility?.minCGPA || 6.5}</strong>
+                  </p>
+                  <div class="mt-auto">
+                    <a href="/course-details.html?id=${c._id}" class="btn btn-sm btn-outline-info w-100">
+                      Explore Degree Program
+                    </a>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+
+      } catch (err) {
+        console.error(err);
+        showToast('Error loading dashboard data: ' + err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

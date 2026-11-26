@@ -1,0 +1,44 @@
+# ==============================================================================
+# CareerCompass Render Blueprint (Infrastructure-as-Code)
+# Documentation: https://render.com/docs/blueprint-spec
+# ==============================================================================
+
+services:
+  - type: web
+    name: careercompass
+    runtime: node
+    plan: free
+    region: oregon # Options: oregon, ohio, frankfurt, singapore
+    buildCommand: npm install
+    startCommand: node server/server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      - key: PORT
+        value: 10000
+
+      - key: JWT_EXPIRES_IN
+        value: 7d
+
+      # Auto-generates a cryptographically strong 256-bit secret key on deploy
+      - key: JWT_SECRET
+        generateValue: true
+
+      # Cloudinary Configuration for Resume/PDF storage
+      - key: CLOUDINARY_CLOUD_NAME
+        value: dfhvmrhde
+
+      - key: CLOUDINARY_API_KEY
+        value: 562323847148584
+
+      # Protected Secrets (sync: false ensures database password & API secret are NOT exposed in public Git)
+      # Render's Blueprint UI will prompt you to enter these once during setup:
+      - key: MONGODB_URI
+        sync: false
+
+      - key: CLOUDINARY_API_SECRET
+        sync: false

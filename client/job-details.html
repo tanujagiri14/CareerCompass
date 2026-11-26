@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Details - CareerCompass</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-light">
+
+  <!-- Dynamic Navigation Bar -->
+  <div id="navbarContainer"></div>
+
+  <div class="container py-4">
+    <!-- Back Navigation -->
+    <div class="mb-3">
+      <a href="/jobs.html" class="text-muted small fw-semibold">
+        <i class="bi bi-arrow-left me-1"></i> Back to Placement Drives
+      </a>
+    </div>
+
+    <div class="row g-4" id="jobDetailsContainer">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted small mt-2">Loading placement drive details...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Apply for Job -->
+  <div class="modal fade" id="applyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold">Submit Placement Application</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="p-3 bg-light rounded-3 border mb-3">
+            <h6 class="fw-bold mb-1" id="mJobTitle">Position Title</h6>
+            <p class="text-muted small mb-0" id="mJobCompany">Company Name</p>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Statement of Interest / Cover Note (Optional)</label>
+            <textarea class="form-control" id="mCoverLetter" rows="4" placeholder="Briefly describe why you are interested in this position and highlight your key achievements..."></textarea>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 border text-muted small">
+            <i class="bi bi-info-circle text-primary me-1"></i>
+            Your active profile information (CGPA, Department, and uploaded Resume) will be automatically attached to this application.
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-accent btn-sm px-4" id="confirmApplyBtn">
+            <span id="applyBtnText"><i class="bi bi-send-fill me-1"></i> Submit Application</span>
+            <span id="applyBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    let currentJob = null;
+    let applyModal = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      applyModal = new bootstrap.Modal(document.getElementById('applyModal'));
+      const urlParams = new URLSearchParams(window.location.search);
+      const jobId = urlParams.get('id');
+
+      if (!jobId) {
+        document.getElementById('jobDetailsContainer').innerHTML = `
+          <div class="col-12 text-center py-5">
+            <h4 class="text-danger">Invalid Job Request</h4>
+            <p class="text-muted">No Job ID was provided in the URL.</p>
+            <a href="/jobs.html" class="btn btn-primary">Browse Jobs</a>
+          </div>
+        `;
+        return;
+      }
+
+      await loadJobDetails(jobId);
+
+      document.getElementById('confirmApplyBtn').addEventListener('click', handleApplicationSubmission);
+    });
+
+    async function loadJobDetails(jobId) {
+      try {
+        const res = await apiCall(`/jobs/${jobId}`);
+        if (!res.success || !res.job) {
+          throw new Error('Position details could not be loaded.');
+        }
+
+        currentJob = res.job;
+        const job = currentJob;
+        const comp = job.companyId || {};
+        const applied = job.userApplication && job.userApplication.hasApplied;
+        const elig = job.eligibilityCriteria || {};
+        const studentCheck = job.studentEligibilityCheck;
+
+        // Render Page
+        document.getElementById('jobDetailsContainer').innerHTML = `
+          <!-- Main Job Content -->
+          <div class="col-lg-8">
+            <div class="card card-custom p-4 mb-4">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-3 bg-light border p-2 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px;">
+                  ${comp.logo ? `<img src="${comp.logo}" alt="${comp.companyName}" style="max-width: 100%; max-height: 100%;" onerror="this.outerHTML='<i class=\\'bi bi-building fs-3 text-secondary\\'></i>'">` : `<i class="bi bi-building fs-3 text-secondary"></i>`}
+                </div>
+                <div>
+                  <h3 class="fw-bold mb-0 text-dark">${job.title}</h3>
+                  <p class="text-muted mb-0">
+                    <span class="fw-semibold text-dark">${comp.companyName || 'Corporate Partner'}</span> &bull;
+                    <i class="bi bi-geo-alt"></i> ${job.location} &bull;
+                    <span class="badge bg-light text-dark border small">${job.employmentType}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-3 py-3 border-top border-bottom my-3">
+                <div class="border-end pe-3">
+                  <small class="text-muted d-block">Package / CTC</small>
+                  <span class="fw-bold text-success fs-5">${job.salaryRange || 'Competitive'}</span>
+                </div>
+                <div class="border-end pe-3">
+                  <small class="text-muted d-block">Experience</small>
+                  <span class="fw-bold text-dark">${elig.experience || 'Fresher'}</span>
+                </div>
+                <div class="border-end pe-3">
+                  <small class="text-muted d-block">Vacancies</small>
+                  <span class="fw-bold text-dark">${job.vacancies || 1} Opening(s)</span>
+                </div>
+                <div>
+                  <small class="text-muted d-block">Applicants</small>
+                  <span class="fw-bold text-primary">${job.applicantCount || 0} Registered</span>
+                </div>
+              </div>
+
+              <!-- Job Description -->
+              <h5 class="fw-bold text-primary mt-3 mb-2">Job Description & Responsibilities</h5>
+              <div class="text-secondary mb-4" style="line-height: 1.8; white-space: pre-line;">
+                ${job.description}
+              </div>
+
+              <!-- Required Skills -->
+              <h5 class="fw-bold text-primary mb-2">Required Technical Skills</h5>
+              <div class="mb-4">
+                ${(job.requiredSkills || []).map(s => `<span class="skill-tag fs-6 px-3 py-1">${s}</span>`).join('')}
+              </div>
+
+              <!-- Eligibility Criteria Section -->
+              <h5 class="fw-bold text-primary mb-3">Eligibility Criteria</h5>
+              <div class="card bg-light border p-3 rounded-3 mb-3">
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <small class="text-muted d-block">Minimum CGPA Required:</small>
+                    <span class="fw-bold">${elig.minCGPA > 0 ? elig.minCGPA + ' / 10.0' : 'No Minimum CGPA'}</span>
+                  </div>
+                  <div class="col-md-6">
+                    <small class="text-muted d-block">Eligible Qualification:</small>
+                    <span class="fw-bold">${elig.minQualification || 'B.Tech / B.E. / MCA'}</span>
+                  </div>
+                  <div class="col-12 mt-2">
+                    <small class="text-muted d-block">Allowed Departments / Branches:</small>
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                      ${
+                        (elig.allowedDepartments || []).length > 0
+                          ? elig.allowedDepartments.map(d => `<span class="badge bg-white text-dark border">${d}</span>`).join('')
+                          : '<span class="text-dark fw-semibold">Open to All Engineering Branches</span>'
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                ${
+                  studentCheck
+                    ? `
+                      <div class="mt-3 pt-3 border-top">
+                        <div class="d-flex align-items-center gap-2">
+                          <i class="bi ${studentCheck.isEligible ? 'bi-check-circle-fill text-success' : 'bi-exclamation-circle-fill text-warning'} fs-5"></i>
+                          <div>
+                            <strong class="${studentCheck.isEligible ? 'text-success' : 'text-warning'}">
+                              ${studentCheck.isEligible ? 'You meet the eligibility criteria for this role!' : 'Eligibility Guidance Notice'}
+                            </strong>
+                            <p class="small text-muted mb-0">
+                              Your CGPA: <strong>${studentCheck.studentCGPA}</strong> (Req: ${studentCheck.minCGPA}) &bull;
+                              Your Dept: <strong>${studentCheck.studentDepartment}</strong>
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    `
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Company Info & Action Box -->
+          <div class="col-lg-4">
+            <!-- Apply Action Card -->
+            <div class="card card-custom p-4 mb-4 text-center">
+              <h6 class="fw-bold mb-2">Application Status</h6>
+              <div class="mb-3">
+                ${formatDeadline(job.applicationDeadline)}
+              </div>
+
+              ${
+                applied
+                  ? `
+                    <div class="p-3 bg-light rounded-3 border mb-3">
+                      <small class="text-muted d-block mb-1">Current Status:</small>
+                      ${renderStatusBadge(job.userApplication.status)}
+                      <p class="small text-muted mt-2 mb-0">Applied on ${formatDate(job.userApplication.appliedAt)}</p>
+                    </div>
+                    <a href="/applications.html" class="btn btn-outline-primary w-100">
+                      <i class="bi bi-journal-text me-1"></i> Track in My Applications
+                    </a>
+                  `
+                  : Auth.isLoggedIn() && Auth.isStudent()
+                    ? `
+                      <button type="button" class="btn btn-accent w-100 py-2 fw-semibold" id="openApplyModalBtn">
+                        <i class="bi bi-send-fill me-1"></i> Apply for this Job
+                      </button>
+                    `
+                    : !Auth.isLoggedIn()
+                      ? `
+                        <a href="/login.html?redirect=${encodeURIComponent(window.location.href)}" class="btn btn-accent w-100 py-2 fw-semibold">
+                          <i class="bi bi-box-arrow-in-right me-1"></i> Log In to Apply
+                        </a>
+                      `
+                      : `
+                        <div class="alert alert-secondary small mb-0">
+                          <i class="bi bi-shield-lock me-1"></i> Logged in as Administrator. Use the Admin Portal to manage this listing.
+                        </div>
+                      `
+              }
+            </div>
+
+            <!-- Company Overview Card -->
+            <div class="card card-custom p-4">
+              <h5 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+                <i class="bi bi-building me-2"></i> About ${comp.companyName || 'the Company'}
+              </h5>
+              <p class="small text-secondary mb-3">
+                ${comp.description || 'Global corporate technology and engineering recruitment partner.'}
+              </p>
+              <ul class="list-unstyled small text-muted mb-3">
+                <li class="mb-2"><i class="bi bi-tag me-2 text-primary"></i> <strong>Industry:</strong> ${comp.industry || 'IT & Services'}</li>
+                <li class="mb-2"><i class="bi bi-geo-alt me-2 text-primary"></i> <strong>Headquarters:</strong> ${comp.location || 'Global'}</li>
+                ${comp.contactEmail ? `<li class="mb-2"><i class="bi bi-envelope me-2 text-primary"></i> <strong>Contact:</strong> ${comp.contactEmail}</li>` : ''}
+              </ul>
+              ${comp.website ? `
+                <a href="${comp.website}" target="_blank" class="btn btn-outline-secondary btn-sm w-100">
+                  <i class="bi bi-globe me-1"></i> Visit Company Website
+                </a>
+              ` : ''}
+            </div>
+          </div>
+        `;
+
+        // Hook open apply modal button
+        const openBtn = document.getElementById('openApplyModalBtn');
+        if (openBtn) {
+          openBtn.addEventListener('click', () => {
+            document.getElementById('mJobTitle').innerText = job.title;
+            document.getElementById('mJobCompany').innerText = comp.companyName || 'Corporate Partner';
+            applyModal.show();
+          });
+        }
+
+      } catch (err) {
+        document.getElementById('jobDetailsContainer').innerHTML = `
+          <div class="col-12 text-center py-5">
+            <h4 class="text-danger">Failed to Load Job</h4>
+            <p class="text-muted">${err.message}</p>
+            <a href="/jobs.html" class="btn btn-primary">Return to Jobs</a>
+          </div>
+        `;
+      }
+    }
+
+    async function handleApplicationSubmission() {
+      if (!currentJob) return;
+
+      const coverLetter = document.getElementById('mCoverLetter').value.trim();
+      const confirmBtn = document.getElementById('confirmApplyBtn');
+      const btnText = document.getElementById('applyBtnText');
+      const btnSpinner = document.getElementById('applyBtnSpinner');
+
+      btnText.classList.add('d-none');
+      btnSpinner.classList.remove('d-none');
+      confirmBtn.disabled = true;
+
+      try {
+        const res = await apiCall('/applications', 'POST', {
+          jobId: currentJob._id,
+          coverLetter
+        });
+
+        if (res.success) {
+          applyModal.hide();
+          showToast('Application submitted successfully! Your application is now Pending.', 'success', 4000);
+          setTimeout(() => {
+            window.location.href = '/applications.html';
+          }, 800);
+        }
+      } catch (err) {
+        showToast(err.message || 'Failed to submit application', 'error');
+        if (err.message && err.message.includes('complete your student profile')) {
+          setTimeout(() => {
+            window.location.href = '/profile.html';
+          }, 1200);
+        }
+      } finally {
+        btnText.classList.remove('d-none');
+        btnSpinner.classList.add('d-none');
+        confirmBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

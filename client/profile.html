@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile - CareerCompass</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- Dynamic Navigation Bar -->
+  <div id="navbarContainer"></div>
+
+  <div class="portal-wrapper">
+    <!-- Student Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Student Portal</div>
+      <a href="/dashboard.html" class="sidebar-link">
+        <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+      </a>
+      <a href="/profile.html" class="sidebar-link active">
+        <i class="bi bi-person-badge"></i> <span>My Profile</span>
+      </a>
+      <a href="/jobs.html" class="sidebar-link">
+        <i class="bi bi-briefcase"></i> <span>Campus Drives</span>
+      </a>
+      <a href="/applications.html" class="sidebar-link">
+        <i class="bi bi-journal-check"></i> <span>My Applications</span>
+      </a>
+      <a href="/higher-ed.html" class="sidebar-link">
+        <i class="bi bi-mortarboard"></i> <span>Higher Education</span>
+      </a>
+      <a href="/notifications.html" class="sidebar-link">
+        <i class="bi bi-bell"></i> <span>Notifications</span>
+      </a>
+
+      <div class="mt-auto pt-3 border-top">
+        <a href="javascript:void(0)" onclick="Auth.logout()" class="sidebar-link text-danger">
+          <i class="bi bi-box-arrow-right"></i> <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Portal Content -->
+    <main class="portal-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">Student Profile</h2>
+          <p class="text-muted small mb-0">Manage your verified academic records, resume, and technical competencies</p>
+        </div>
+        <div>
+          <button type="button" class="btn btn-accent px-4 shadow-sm" id="saveProfileBtn">
+            <i class="bi bi-check2-circle me-1"></i> Save Changes
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Left Column: Personal & Academic Info -->
+        <div class="col-lg-8">
+          <!-- Basic & Contact Information -->
+          <div class="card card-custom p-4 mb-4">
+            <h5 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+              <i class="bi bi-person-lines-fill me-2"></i> Personal & Contact Details
+            </h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Full Name *</label>
+                <input type="text" class="form-control" id="profName" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email Address (Read-only)</label>
+                <input type="email" class="form-control bg-light" id="profEmail" readonly disabled>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" id="profPhone" placeholder="+91 98765 43210">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Professional Bio / Summary</label>
+                <input type="text" class="form-control" id="profBio" placeholder="e.g. Full-stack developer passionate about distributed systems">
+              </div>
+            </div>
+          </div>
+
+          <!-- Academic & Department Details -->
+          <div class="card card-custom p-4 mb-4">
+            <h5 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+              <i class="bi bi-mortarboard-fill me-2"></i> Academic Records
+            </h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">College / Institute Name *</label>
+                <input type="text" class="form-control" id="profCollege" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Roll / Registration Number *</label>
+                <input type="text" class="form-control" id="profRoll" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Department / Branch *</label>
+                <select class="form-select" id="profDept" required>
+                  <option value="Computer Science and Engineering">Computer Science & Engineering</option>
+                  <option value="Information Technology">Information Technology</option>
+                  <option value="Electronics and Communication">Electronics & Communication</option>
+                  <option value="Mechanical Engineering">Mechanical Engineering</option>
+                  <option value="Electrical Engineering">Electrical Engineering</option>
+                  <option value="Civil Engineering">Civil Engineering</option>
+                  <option value="Data Science & AI">Data Science & AI</option>
+                  <option value="Master of Computer Applications">MCA</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Current Academic Year</label>
+                <select class="form-select" id="profYear">
+                  <option value="Final Year (4th Year)">Final Year (4th Year)</option>
+                  <option value="Pre-Final Year (3rd Year)">Pre-Final Year (3rd Year)</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="Postgraduate (2nd Year)">Postgraduate (2nd Year)</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">CGPA (0.0 to 10.0)</label>
+                <input type="number" step="0.01" min="0" max="10" class="form-control" id="profCGPA" placeholder="e.g. 8.75">
+              </div>
+            </div>
+          </div>
+
+          <!-- Technical Skills -->
+          <div class="card card-custom p-4 mb-4">
+            <h5 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+              <i class="bi bi-tools me-2"></i> Technical & Professional Skills
+            </h5>
+            <div class="mb-3">
+              <label class="form-label">Enter Skills (Type skill and press Add or Enter)</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="newSkillInput" placeholder="e.g. Python, React.js, AWS, Docker">
+                <button class="btn btn-outline-primary" type="button" id="addSkillBtn">
+                  <i class="bi bi-plus-lg"></i> Add
+                </button>
+              </div>
+            </div>
+            <div id="skillsContainer" class="p-3 bg-light rounded-3 min-vh-10 d-flex flex-wrap gap-2">
+              <span class="text-muted small">No skills added yet.</span>
+            </div>
+          </div>
+
+          <!-- Academic Projects Showcase -->
+          <div class="card card-custom p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <h5 class="fw-bold text-primary mb-0">
+                <i class="bi bi-code-slash me-2"></i> Key Projects
+              </h5>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="addProjectModalBtn">
+                <i class="bi bi-plus-circle me-1"></i> Add Project
+              </button>
+            </div>
+            <div id="projectsList" class="row g-3">
+              <div class="col-12 text-muted small text-center py-3">No projects listed. Showcase your work!</div>
+            </div>
+          </div>
+
+          <!-- Certifications -->
+          <div class="card card-custom p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <h5 class="fw-bold text-primary mb-0">
+                <i class="bi bi-patch-check-fill me-2"></i> Certifications & Credentials
+              </h5>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="addCertModalBtn">
+                <i class="bi bi-plus-circle me-1"></i> Add Certificate
+              </button>
+            </div>
+            <div id="certificationsList" class="row g-3">
+              <div class="col-12 text-muted small text-center py-3">No certifications listed yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Profile Summary & Resume Upload -->
+        <div class="col-lg-4">
+          <!-- Profile Score Card -->
+          <div class="card card-custom p-4 mb-4 text-center">
+            <div class="rounded-circle bg-primary text-white mx-auto d-flex align-items-center justify-content-center fw-bold shadow mb-3" style="width: 80px; height: 80px; font-size: 2rem;" id="avatarCircle">
+              S
+            </div>
+            <h5 class="fw-bold mb-0" id="cardName">Student Name</h5>
+            <p class="text-muted small mb-2" id="cardRoll">Roll: CS2022045</p>
+            <div class="badge bg-light text-primary border px-3 py-2 fw-semibold mb-3" id="cardDept">
+              Computer Science & Engineering
+            </div>
+
+            <div class="border-top pt-3 text-start">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">Profile Strength:</span>
+                <span class="fw-bold text-primary" id="sideCompletionText">0%</span>
+              </div>
+              <div class="progress progress-custom">
+                <div class="progress-bar progress-bar-custom" id="sideCompletionBar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resume Document Manager -->
+          <div class="card card-custom p-4">
+            <h5 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+              <i class="bi bi-file-earmark-pdf-fill me-2"></i> Resume Management
+            </h5>
+            <p class="small text-muted mb-3">
+              Your resume is automatically attached when you apply for campus placement drives.
+            </p>
+
+            <div id="resumeStatusBox" class="p-3 rounded-3 bg-light border mb-3">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-file-earmark-pdf fs-3 text-danger"></i>
+                <div class="text-truncate">
+                  <div class="fw-semibold small text-truncate" id="resumeFileName">No resume uploaded</div>
+                  <small class="text-muted" id="resumeUploadDate">Upload in PDF / DOCX format</small>
+                </div>
+              </div>
+              <a href="#" target="_blank" class="btn btn-sm btn-outline-danger w-100 d-none" id="viewResumeBtn">
+                <i class="bi bi-eye me-1"></i> Preview Active Resume
+              </a>
+            </div>
+
+            <!-- Upload File -->
+            <form id="resumeUploadForm" enctype="multipart/form-data">
+              <label class="form-label small fw-semibold">Upload New Resume File</label>
+              <input type="file" class="form-control form-control-sm mb-2" id="resumeFileInput" accept=".pdf,.doc,.docx" required>
+              <button type="submit" class="btn btn-sm btn-outline-primary w-100" id="uploadResumeBtn">
+                <i class="bi bi-cloud-arrow-up me-1"></i> Upload File
+              </button>
+            </form>
+
+            <div class="mt-3 pt-3 border-top">
+              <label class="form-label small fw-semibold">Or Direct Link (Google Drive / GitHub)</label>
+              <div class="input-group input-group-sm">
+                <input type="url" class="form-control" id="resumeUrlInput" placeholder="https://drive.google.com/...">
+                <button class="btn btn-outline-secondary" type="button" id="saveResumeUrlBtn">Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Add Project -->
+  <div class="modal fade" id="projectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Add Academic Project</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Project Title *</label>
+            <input type="text" class="form-control" id="mProjTitle" placeholder="e.g. Distributed Cloud File Sync" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" id="mProjDesc" rows="3" placeholder="Explain the problem statement, architecture, and impact..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Technologies Used (comma separated)</label>
+            <input type="text" class="form-control" id="mProjTech" placeholder="e.g. React, Node.js, Docker, Python">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Project URL / GitHub Link</label>
+            <input type="url" class="form-control" id="mProjLink" placeholder="https://github.com/username/project">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="saveProjectBtn">Add to Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Certification -->
+  <div class="modal fade" id="certModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Add Certification</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Certificate Title *</label>
+            <input type="text" class="form-control" id="mCertName" placeholder="e.g. AWS Certified Cloud Practitioner" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Issuing Organization</label>
+            <input type="text" class="form-control" id="mCertIssuer" placeholder="e.g. Amazon Web Services, Meta, Coursera">
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label">Year of Issue</label>
+              <input type="text" class="form-control" id="mCertYear" placeholder="e.g. 2024">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Credential Verification URL</label>
+              <input type="url" class="form-control" id="mCertUrl" placeholder="https://...">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="saveCertBtn">Add Certificate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    let currentSkills = [];
+    let currentProjects = [];
+    let currentCertifications = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.requireAuth('student')) return;
+
+      const user = Auth.getUser();
+      if (user) {
+        document.getElementById('profName').value = user.name || '';
+        document.getElementById('profEmail').value = user.email || '';
+        document.getElementById('cardName').innerText = user.name || 'Student';
+        document.getElementById('avatarCircle').innerText = user.name ? user.name.charAt(0).toUpperCase() : 'S';
+      }
+
+      await loadProfileData();
+
+      // Hook Save Button
+      document.getElementById('saveProfileBtn').addEventListener('click', saveFullProfile);
+
+      // Skills handlers
+      document.getElementById('addSkillBtn').addEventListener('click', handleAddSkill);
+      document.getElementById('newSkillInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddSkill();
+        }
+      });
+
+      // Project Modal handlers
+      const projectModal = new bootstrap.Modal(document.getElementById('projectModal'));
+      document.getElementById('addProjectModalBtn').addEventListener('click', () => {
+        document.getElementById('mProjTitle').value = '';
+        document.getElementById('mProjDesc').value = '';
+        document.getElementById('mProjTech').value = '';
+        document.getElementById('mProjLink').value = '';
+        projectModal.show();
+      });
+
+      document.getElementById('saveProjectBtn').addEventListener('click', () => {
+        const title = document.getElementById('mProjTitle').value.trim();
+        if (!title) {
+          alert('Project title is required.');
+          return;
+        }
+        const description = document.getElementById('mProjDesc').value.trim();
+        const techStr = document.getElementById('mProjTech').value;
+        const technologies = techStr ? techStr.split(',').map(t => t.trim()).filter(Boolean) : [];
+        const link = document.getElementById('mProjLink').value.trim();
+
+        currentProjects.push({ title, description, technologies, link });
+        renderProjects();
+        projectModal.hide();
+        showToast('Project added to profile. Click "Save Changes" to persist.', 'info');
+      });
+
+      // Certification Modal handlers
+      const certModal = new bootstrap.Modal(document.getElementById('certModal'));
+      document.getElementById('addCertModalBtn').addEventListener('click', () => {
+        document.getElementById('mCertName').value = '';
+        document.getElementById('mCertIssuer').value = '';
+        document.getElementById('mCertYear').value = '';
+        document.getElementById('mCertUrl').value = '';
+        certModal.show();
+      });
+
+      document.getElementById('saveCertBtn').addEventListener('click', () => {
+        const name = document.getElementById('mCertName').value.trim();
+        if (!name) {
+          alert('Certificate name is required.');
+          return;
+        }
+        const issuer = document.getElementById('mCertIssuer').value.trim();
+        const year = document.getElementById('mCertYear').value.trim();
+        const credentialUrl = document.getElementById('mCertUrl').value.trim();
+
+        currentCertifications.push({ name, issuer, year, credentialUrl });
+        renderCertifications();
+        certModal.hide();
+        showToast('Certificate added to profile.', 'info');
+      });
+
+      // Resume File Upload
+      const resumeForm = document.getElementById('resumeUploadForm');
+      resumeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById('resumeFileInput');
+        if (!fileInput.files || fileInput.files.length === 0) return;
+
+        const formData = new FormData();
+        formData.append('resume', fileInput.files[0]);
+
+        const uploadBtn = document.getElementById('uploadResumeBtn');
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Uploading...';
+
+        try {
+          const res = await apiCall('/students/resume', 'POST', formData, true);
+          if (res.success) {
+            showToast('Resume uploaded successfully!', 'success');
+            updateResumeUI(res.resumeUrl);
+            updateCompletionBar(res.completionPercentage);
+          }
+        } catch (err) {
+          showToast('Failed to upload resume: ' + err.message, 'error');
+        } finally {
+          uploadBtn.disabled = false;
+          uploadBtn.innerHTML = '<i class="bi bi-cloud-arrow-up me-1"></i> Upload File';
+          fileInput.value = '';
+        }
+      });
+
+      // Direct Resume URL save
+      document.getElementById('saveResumeUrlBtn').addEventListener('click', async () => {
+        const url = document.getElementById('resumeUrlInput').value.trim();
+        if (!url) return;
+        try {
+          const res = await apiCall('/students/profile', 'PUT', { resumeUrl: url });
+          if (res.success) {
+            showToast('Resume URL updated!', 'success');
+            updateResumeUI(url);
+            updateCompletionBar(res.completionPercentage);
+          }
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    });
+
+    async function loadProfileData() {
+      try {
+        const res = await apiCall('/students/profile');
+        if (res.success && res.profile) {
+          const p = res.profile;
+          document.getElementById('profRoll').value = p.rollNumber || '';
+          document.getElementById('profCollege').value = p.college || 'National Institute of Technology';
+          if (p.department) document.getElementById('profDept').value = p.department;
+          if (p.academicYear) document.getElementById('profYear').value = p.academicYear;
+          if (p.marksOrCGPA !== null && p.marksOrCGPA !== undefined) document.getElementById('profCGPA').value = p.marksOrCGPA;
+          document.getElementById('profPhone').value = p.phone || '';
+          document.getElementById('profBio').value = p.bio || '';
+
+          document.getElementById('cardRoll').innerText = p.rollNumber ? `Roll: ${p.rollNumber}` : 'Roll: Pending';
+          document.getElementById('cardDept').innerText = p.department || 'Department Pending';
+
+          currentSkills = p.skills || [];
+          renderSkills();
+
+          currentProjects = p.projects || [];
+          renderProjects();
+
+          currentCertifications = p.certifications || [];
+          renderCertifications();
+
+          updateResumeUI(p.resumeUrl);
+          updateCompletionBar(res.completionPercentage);
+        }
+      } catch (err) {
+        showToast('Error loading profile: ' + err.message, 'error');
+      }
+    }
+
+    function renderSkills() {
+      const container = document.getElementById('skillsContainer');
+      if (currentSkills.length === 0) {
+        container.innerHTML = '<span class="text-muted small">No skills added yet.</span>';
+        return;
+      }
+      container.innerHTML = currentSkills.map((s, idx) => `
+        <span class="badge bg-white text-primary border p-2 d-inline-flex align-items-center gap-2">
+          ${s}
+          <i class="bi bi-x-circle-fill text-muted cursor-pointer" onclick="removeSkill(${idx})"></i>
+        </span>
+      `).join('');
+    }
+
+    function handleAddSkill() {
+      const input = document.getElementById('newSkillInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const skillsToAdd = val.split(',').map(s => s.trim()).filter(Boolean);
+      skillsToAdd.forEach(s => {
+        if (!currentSkills.includes(s)) currentSkills.push(s);
+      });
+      input.value = '';
+      renderSkills();
+    }
+
+    window.removeSkill = function(idx) {
+      currentSkills.splice(idx, 1);
+      renderSkills();
+    };
+
+    function renderProjects() {
+      const container = document.getElementById('projectsList');
+      if (currentProjects.length === 0) {
+        container.innerHTML = '<div class="col-12 text-muted small text-center py-3">No projects listed. Showcase your work!</div>';
+        return;
+      }
+      container.innerHTML = currentProjects.map((p, idx) => `
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3 border h-100 position-relative">
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-2 btn-sm" onclick="removeProject(${idx})"></button>
+            <h6 class="fw-bold mb-1 text-dark">${p.title}</h6>
+            <p class="small text-secondary mb-2">${p.description || 'No description provided.'}</p>
+            <div class="mb-2">
+              ${(p.technologies || []).map(t => `<span class="badge bg-white text-dark border small me-1 mb-1">${t}</span>`).join('')}
+            </div>
+            ${p.link ? `<a href="${p.link}" target="_blank" class="small text-primary fw-semibold"><i class="bi bi-box-arrow-up-right me-1"></i> View Repository</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.removeProject = function(idx) {
+      currentProjects.splice(idx, 1);
+      renderProjects();
+    };
+
+    function renderCertifications() {
+      const container = document.getElementById('certificationsList');
+      if (currentCertifications.length === 0) {
+        container.innerHTML = '<div class="col-12 text-muted small text-center py-3">No certifications listed yet.</div>';
+        return;
+      }
+      container.innerHTML = currentCertifications.map((c, idx) => `
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3 border h-100 position-relative">
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-2 btn-sm" onclick="removeCert(${idx})"></button>
+            <h6 class="fw-bold mb-0 text-dark">${c.name}</h6>
+            <small class="text-muted d-block mb-1">${c.issuer || 'Online'} &bull; ${c.year || 'Certified'}</small>
+            ${c.credentialUrl ? `<a href="${c.credentialUrl}" target="_blank" class="small text-primary"><i class="bi bi-patch-check me-1"></i> Verify Credential</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.removeCert = function(idx) {
+      currentCertifications.splice(idx, 1);
+      renderCertifications();
+    };
+
+    function updateResumeUI(resumeUrl) {
+      const fileNameEl = document.getElementById('resumeFileName');
+      const previewBtn = document.getElementById('viewResumeBtn');
+      const urlInput = document.getElementById('resumeUrlInput');
+
+      if (resumeUrl) {
+        fileNameEl.innerText = resumeUrl.split('/').pop() || 'Resume Document Active';
+        previewBtn.href = resumeUrl;
+        previewBtn.classList.remove('d-none');
+        urlInput.value = resumeUrl;
+      } else {
+        fileNameEl.innerText = 'No resume uploaded';
+        previewBtn.classList.add('d-none');
+      }
+    }
+
+    function updateCompletionBar(pct) {
+      const val = pct || 0;
+      document.getElementById('sideCompletionBar').style.width = `${val}%`;
+      document.getElementById('sideCompletionText').innerText = `${val}%`;
+    }
+
+    async function saveFullProfile() {
+      const saveBtn = document.getElementById('saveProfileBtn');
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+
+      const name = document.getElementById('profName').value.trim();
+      const rollNumber = document.getElementById('profRoll').value.trim();
+      const college = document.getElementById('profCollege').value.trim();
+      const department = document.getElementById('profDept').value;
+      const academicYear = document.getElementById('profYear').value;
+      const marksOrCGPA = document.getElementById('profCGPA').value;
+      const phone = document.getElementById('profPhone').value.trim();
+      const bio = document.getElementById('profBio').value.trim();
+
+      const payload = {
+        name,
+        rollNumber,
+        college,
+        department,
+        academicYear,
+        marksOrCGPA: marksOrCGPA ? parseFloat(marksOrCGPA) : null,
+        phone,
+        bio,
+        skills: currentSkills,
+        projects: currentProjects,
+        certifications: currentCertifications
+      };
+
+      try {
+        const res = await apiCall('/students/profile', 'PUT', payload);
+        if (res.success) {
+          showToast('Profile saved successfully!', 'success');
+          updateCompletionBar(res.completionPercentage);
+          document.getElementById('cardName').innerText = name;
+          document.getElementById('cardRoll').innerText = `Roll: ${rollNumber}`;
+          document.getElementById('cardDept').innerText = department;
+          // Refresh user in storage
+          await Auth.refreshUser();
+        }
+      } catch (err) {
+        showToast('Error saving profile: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Save Changes';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Reports & Analytics - CareerCompass Admin</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- Dynamic Navigation Bar -->
+  <div id="navbarContainer"></div>
+
+  <div class="portal-wrapper">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Administrator Portal</div>
+      <a href="/admin-dashboard.html" class="sidebar-link">
+        <i class="bi bi-grid-fill"></i> <span>Dashboard Overview</span>
+      </a>
+      <a href="/admin-students.html" class="sidebar-link">
+        <i class="bi bi-people-fill"></i> <span>Student Accounts</span>
+      </a>
+      <a href="/admin-jobs.html" class="sidebar-link">
+        <i class="bi bi-briefcase-fill"></i> <span>Job Listings</span>
+      </a>
+      <a href="/admin-companies.html" class="sidebar-link">
+        <i class="bi bi-building"></i> <span>Partner Companies</span>
+      </a>
+      <a href="/admin-courses.html" class="sidebar-link">
+        <i class="bi bi-mortarboard-fill"></i> <span>Higher Education</span>
+      </a>
+      <a href="/admin-applications.html" class="sidebar-link">
+        <i class="bi bi-check2-square"></i> <span>Application Manager</span>
+      </a>
+      <a href="/admin-reports.html" class="sidebar-link active">
+        <i class="bi bi-bar-chart-line-fill"></i> <span>Placement Reports</span>
+      </a>
+
+      <div class="mt-auto pt-3 border-top">
+        <a href="javascript:void(0)" onclick="Auth.logout()" class="sidebar-link text-danger">
+          <i class="bi bi-box-arrow-right"></i> <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">Placement & Recruitment Analytics</h2>
+          <p class="text-muted small mb-0">Official institutional placement cell report & department conversion statistics</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i> Print Report
+          </button>
+          <button class="btn btn-accent btn-sm shadow-sm" id="exportCsvBtn">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export Data (CSV)
+          </button>
+        </div>
+      </div>
+
+      <!-- High Level Metrics -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+            <div>
+              <div class="stat-val" id="repTotalStudents">-</div>
+              <div class="stat-label">Registered Students</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="bi bi-trophy-fill"></i></div>
+            <div>
+              <div class="stat-val" id="repPlaced">-</div>
+              <div class="stat-label">Placed Students</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="bi bi-percent"></i></div>
+            <div>
+              <div class="stat-val" id="repRate">-</div>
+              <div class="stat-label">Placement Rate</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon amber"><i class="bi bi-send-fill"></i></div>
+            <div>
+              <div class="stat-val" id="repApplications">-</div>
+              <div class="stat-label">Total Applications</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Department Performance Table -->
+      <div class="card card-custom p-4 mb-4 shadow-sm">
+        <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+          <i class="bi bi-diagram-3-fill text-primary me-2"></i> Department-Wise Placement Performance
+        </h5>
+        <div class="table-responsive">
+          <table class="table-custom mb-0">
+            <thead>
+              <tr>
+                <th>Academic Department</th>
+                <th>Applications Submitted</th>
+                <th>Shortlisted Candidates</th>
+                <th>Final Selections</th>
+                <th>Selection Conversion Rate</th>
+              </tr>
+            </thead>
+            <tbody id="deptReportTableBody">
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">Loading department metrics...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Top Recruiting Companies Table -->
+      <div class="card card-custom p-4 shadow-sm">
+        <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+          <i class="bi bi-building text-primary me-2"></i> Top Recruiting Partners & Campus Demand
+        </h5>
+        <div class="table-responsive">
+          <table class="table-custom mb-0">
+            <thead>
+              <tr>
+                <th>Recruiting Company</th>
+                <th>Total Applications Received</th>
+                <th>Offers Extended (Selected)</th>
+                <th>Hiring Ratio</th>
+              </tr>
+            </thead>
+            <tbody id="companyReportTableBody">
+              <tr>
+                <td colspan="4" class="text-center py-4 text-muted">Loading recruiter statistics...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    let reportData = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.requireAuth('admin')) return;
+
+      await loadReportData();
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportReportToCsv);
+    });
+
+    async function loadReportData() {
+      try {
+        const res = await apiCall('/admin/reports');
+        if (res.success) {
+          reportData = res;
+          const summary = res.summary || {};
+          document.getElementById('repTotalStudents').innerText = summary.totalStudents || 0;
+          document.getElementById('repPlaced').innerText = summary.totalPlaced || 0;
+          document.getElementById('repRate').innerText = `${summary.placementRate || 0}%`;
+          document.getElementById('repApplications').innerText = summary.totalApplications || 0;
+
+          // Department-wise breakdown
+          const dTable = document.getElementById('deptReportTableBody');
+          const depts = res.departmentReport || [];
+          if (depts.length === 0) {
+            dTable.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted">No department application records available yet.</td></tr>';
+          } else {
+            dTable.innerHTML = depts.map(d => {
+              const rate = d.totalApplications > 0 ? Math.round((d.selected / d.totalApplications) * 100) : 0;
+              return `
+                <tr>
+                  <td><span class="fw-bold text-dark">${d.department}</span></td>
+                  <td>${d.totalApplications}</td>
+                  <td><span class="badge bg-purple-subtle text-purple border" style="background:#ede9fe; color:#6d28d9;">${d.shortlisted}</span></td>
+                  <td><span class="badge bg-success-subtle text-success border">${d.selected}</span></td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="progress flex-grow-1" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: ${rate}%;"></div>
+                      </div>
+                      <span class="small fw-semibold">${rate}%</span>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('');
+          }
+
+          // Top companies
+          const cTable = document.getElementById('companyReportTableBody');
+          const comps = res.topCompanies || [];
+          if (comps.length === 0) {
+            cTable.innerHTML = '<tr><td colspan="4" class="text-center py-3 text-muted">No company application records.</td></tr>';
+          } else {
+            cTable.innerHTML = comps.map(c => {
+              const ratio = c.applicationCount > 0 ? Math.round((c.selectedCount / c.applicationCount) * 100) : 0;
+              return `
+                <tr>
+                  <td><span class="fw-bold text-dark">${c._id}</span></td>
+                  <td>${c.applicationCount}</td>
+                  <td><span class="text-success fw-bold">${c.selectedCount}</span></td>
+                  <td><span class="small fw-semibold text-secondary">${ratio}% of candidates</span></td>
+                </tr>
+              `;
+            }).join('');
+          }
+        }
+      } catch (err) {
+        showToast('Error loading reports: ' + err.message, 'error');
+      }
+    }
+
+    function exportReportToCsv() {
+      if (!reportData) return;
+
+      let csv = 'CAREERCOMPASS PLACEMENT REPORT\n';
+      csv += `Generated Date,${new Date().toLocaleDateString()}\n`;
+      csv += `Total Registered Students,${reportData.summary.totalStudents}\n`;
+      csv += `Placed Students,${reportData.summary.totalPlaced}\n`;
+      csv += `Placement Rate,${reportData.summary.placementRate}%\n`;
+      csv += `Total Applications,${reportData.summary.totalApplications}\n\n`;
+
+      csv += 'DEPARTMENT BREAKDOWN\n';
+      csv += 'Department,Applications,Shortlisted,Selected\n';
+      (reportData.departmentReport || []).forEach(d => {
+        csv += `"${d.department}",${d.totalApplications},${d.shortlisted},${d.selected}\n`;
+      });
+
+      csv += '\nTOP RECRUITERS\n';
+      csv += 'Company,Applications Received,Selected\n';
+      (reportData.topCompanies || []).forEach(c => {
+        csv += `"${c._id}",${c.applicationCount},${c.selectedCount}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `CareerCompass_Placement_Report_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Placement report downloaded as CSV!', 'success');
+    }
+  </script>
+</body>
+</html>

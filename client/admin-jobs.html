@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Management - CareerCompass Admin</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- Dynamic Navigation Bar -->
+  <div id="navbarContainer"></div>
+
+  <div class="portal-wrapper">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Administrator Portal</div>
+      <a href="/admin-dashboard.html" class="sidebar-link">
+        <i class="bi bi-grid-fill"></i> <span>Dashboard Overview</span>
+      </a>
+      <a href="/admin-students.html" class="sidebar-link">
+        <i class="bi bi-people-fill"></i> <span>Student Accounts</span>
+      </a>
+      <a href="/admin-jobs.html" class="sidebar-link active">
+        <i class="bi bi-briefcase-fill"></i> <span>Job Listings</span>
+      </a>
+      <a href="/admin-companies.html" class="sidebar-link">
+        <i class="bi bi-building"></i> <span>Partner Companies</span>
+      </a>
+      <a href="/admin-courses.html" class="sidebar-link">
+        <i class="bi bi-mortarboard-fill"></i> <span>Higher Education</span>
+      </a>
+      <a href="/admin-applications.html" class="sidebar-link">
+        <i class="bi bi-check2-square"></i> <span>Application Manager</span>
+      </a>
+      <a href="/admin-reports.html" class="sidebar-link">
+        <i class="bi bi-bar-chart-line-fill"></i> <span>Placement Reports</span>
+      </a>
+
+      <div class="mt-auto pt-3 border-top">
+        <a href="javascript:void(0)" onclick="Auth.logout()" class="sidebar-link text-danger">
+          <i class="bi bi-box-arrow-right"></i> <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">Placement Job Management</h2>
+          <p class="text-muted small mb-0">Publish new recruitment drives, configure eligibility thresholds, and monitor applicants</p>
+        </div>
+        <div>
+          <button type="button" class="btn btn-accent btn-sm px-3 shadow-sm" id="createNewJobBtn">
+            <i class="bi bi-plus-lg me-1"></i> Post New Job Drive
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters & Search -->
+      <div class="card card-custom p-3 mb-4 shadow-sm">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label small text-muted">Search Job Title</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+              <input type="text" class="form-control border-start-0" id="jobSearch" placeholder="e.g. Software Engineer, Cloud...">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small text-muted">Filter Status</label>
+            <select class="form-select" id="jobStatusFilter">
+              <option value="" selected>All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div class="col-md-4 d-flex align-items-end gap-2">
+            <button class="btn btn-accent w-100" id="filterJobsBtn">
+              <i class="bi bi-funnel"></i> Apply Filter
+            </button>
+            <button class="btn btn-outline-secondary" id="resetJobsBtn" title="Reset">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jobs Table -->
+      <div class="card card-custom overflow-hidden shadow-sm">
+        <div class="table-responsive">
+          <table class="table-custom mb-0">
+            <thead>
+              <tr>
+                <th>Job Title & Location</th>
+                <th>Company</th>
+                <th>Salary / CTC</th>
+                <th>Min CGPA</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobsAdminTableBody">
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted">Loading job listings...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Create / Edit Job -->
+  <div class="modal fade" id="jobModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold" id="jobModalTitle">Post Placement Opportunity</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="jobForm" novalidate>
+            <input type="hidden" id="jobEditId">
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-8">
+                <label class="form-label">Job Title *</label>
+                <input type="text" class="form-control" id="formJobTitle" placeholder="e.g. Associate Software Engineer" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Recruiting Company *</label>
+                <select class="form-select" id="formJobCompany" required>
+                  <option value="" disabled selected>Select Company</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label">Location *</label>
+                <input type="text" class="form-control" id="formJobLocation" placeholder="e.g. Bengaluru, Karnataka" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Employment Type</label>
+                <select class="form-select" id="formJobType">
+                  <option value="Full-time" selected>Full-time</option>
+                  <option value="Internship">Internship</option>
+                  <option value="Contract">Contract</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Salary / Compensation</label>
+                <input type="text" class="form-control" id="formJobSalary" placeholder="e.g. ₹18 - ₹24 LPA">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Job Description & Responsibilities *</label>
+              <textarea class="form-control" id="formJobDescription" rows="4" placeholder="Detail the day-to-day responsibilities, requirements, and tech stack..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Required Skills (Comma separated)</label>
+              <input type="text" class="form-control" id="formJobSkills" placeholder="e.g. Python, React.js, Node.js, SQL, AWS">
+            </div>
+
+            <h6 class="fw-bold text-primary mb-2 mt-4 border-bottom pb-2">Eligibility Criteria</h6>
+            <div class="row g-3 mb-3">
+              <div class="col-md-3">
+                <label class="form-label">Min CGPA (Scale 10)</label>
+                <input type="number" step="0.1" min="0" max="10" class="form-control" id="formJobMinCGPA" value="7.0">
+              </div>
+              <div class="col-md-5">
+                <label class="form-label">Allowed Departments</label>
+                <input type="text" class="form-control" id="formJobDepts" placeholder="e.g. Computer Science, Information Technology">
+                <small class="text-muted" style="font-size: 0.72rem;">Leave empty for all engineering branches</small>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Min Qualification</label>
+                <input type="text" class="form-control" id="formJobQual" value="B.Tech / B.E. / MCA">
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label">Vacancies</label>
+                <input type="number" min="1" class="form-control" id="formJobVacancies" value="5">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Application Deadline *</label>
+                <input type="date" class="form-control" id="formJobDeadline" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Drive Status</label>
+                <select class="form-select" id="formJobStatus">
+                  <option value="Active" selected>Active</option>
+                  <option value="Closed">Closed</option>
+                </select>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-accent btn-sm px-4" id="saveJobBtn">
+            <span id="saveJobText">Save Job Posting</span>
+            <span id="saveJobSpinner" class="spinner-border spinner-border-sm d-none"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    let jobModal = null;
+    let cachedJobs = [];
+    let cachedCompanies = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.requireAuth('admin')) return;
+
+      jobModal = new bootstrap.Modal(document.getElementById('jobModal'));
+
+      await Promise.all([loadCompanies(), loadJobs()]);
+
+      document.getElementById('createNewJobBtn').addEventListener('click', () => {
+        document.getElementById('jobModalTitle').innerText = 'Post New Placement Opportunity';
+        document.getElementById('jobEditId').value = '';
+        document.getElementById('jobForm').reset();
+        // default deadline 20 days ahead
+        const d = new Date();
+        d.setDate(d.getDate() + 20);
+        document.getElementById('formJobDeadline').value = d.toISOString().split('T')[0];
+        jobModal.show();
+      });
+
+      document.getElementById('saveJobBtn').addEventListener('click', handleSaveJob);
+
+      document.getElementById('filterJobsBtn').addEventListener('click', loadJobs);
+      document.getElementById('resetJobsBtn').addEventListener('click', () => {
+        document.getElementById('jobSearch').value = '';
+        document.getElementById('jobStatusFilter').value = '';
+        loadJobs();
+      });
+    });
+
+    async function loadCompanies() {
+      try {
+        const res = await apiCall('/companies');
+        if (res.success) {
+          cachedCompanies = res.companies || [];
+          const select = document.getElementById('formJobCompany');
+          select.innerHTML = '<option value="" disabled selected>Select Company</option>' +
+            cachedCompanies.map(c => `<option value="${c._id}">${c.companyName} (${c.location})</option>`).join('');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadJobs() {
+      const search = document.getElementById('jobSearch').value.trim();
+      const status = document.getElementById('jobStatusFilter').value;
+      const tbody = document.getElementById('jobsAdminTableBody');
+
+      try {
+        const query = new URLSearchParams({ limit: 50 });
+        if (search) query.append('search', search);
+        if (status) query.append('status', status);
+
+        const res = await apiCall(`/jobs?${query.toString()}`);
+        if (res.success) {
+          cachedJobs = res.jobs || [];
+
+          if (cachedJobs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No placement drives found.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = cachedJobs.map(j => {
+            const comp = j.companyId || {};
+            const elig = j.eligibilityCriteria || {};
+            const isActive = j.status === 'Active';
+
+            return `
+              <tr>
+                <td>
+                  <div class="fw-bold text-dark">${j.title}</div>
+                  <small class="text-muted"><i class="bi bi-geo-alt"></i> ${j.location} &bull; ${j.employmentType}</small>
+                </td>
+                <td>
+                  <span class="fw-semibold text-dark">${comp.companyName || '-'}</span>
+                </td>
+                <td>
+                  <span class="text-success fw-semibold small">${j.salaryRange || 'Competitive'}</span>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border">${elig.minCGPA || 0}</span>
+                </td>
+                <td>
+                  <small>${formatDeadline(j.applicationDeadline)}</small>
+                </td>
+                <td>
+                  <span class="badge ${isActive ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'} border">
+                    ${j.status}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <button class="btn btn-outline-primary btn-sm px-2 me-1" onclick="editJob('${j._id}')" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-outline-danger btn-sm px-2" onclick="deleteJob('${j._id}')" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    window.editJob = function(jobId) {
+      const job = cachedJobs.find(j => j._id === jobId);
+      if (!job) return;
+
+      document.getElementById('jobModalTitle').innerText = 'Edit Placement Opportunity';
+      document.getElementById('jobEditId').value = job._id;
+      document.getElementById('formJobTitle').value = job.title;
+      document.getElementById('formJobCompany').value = job.companyId?._id || job.companyId;
+      document.getElementById('formJobLocation').value = job.location;
+      document.getElementById('formJobType').value = job.employmentType;
+      document.getElementById('formJobSalary').value = job.salaryRange || '';
+      document.getElementById('formJobDescription').value = job.description;
+      document.getElementById('formJobSkills').value = (job.requiredSkills || []).join(', ');
+      
+      const elig = job.eligibilityCriteria || {};
+      document.getElementById('formJobMinCGPA').value = elig.minCGPA || 0;
+      document.getElementById('formJobDepts').value = (elig.allowedDepartments || []).join(', ');
+      document.getElementById('formJobQual').value = elig.minQualification || '';
+      document.getElementById('formJobVacancies').value = job.vacancies || 1;
+
+      if (job.applicationDeadline) {
+        document.getElementById('formJobDeadline').value = new Date(job.applicationDeadline).toISOString().split('T')[0];
+      }
+      document.getElementById('formJobStatus').value = job.status || 'Active';
+
+      jobModal.show();
+    };
+
+    async function handleSaveJob() {
+      const id = document.getElementById('jobEditId').value;
+      const title = document.getElementById('formJobTitle').value.trim();
+      const companyId = document.getElementById('formJobCompany').value;
+      const location = document.getElementById('formJobLocation').value.trim();
+      const employmentType = document.getElementById('formJobType').value;
+      const salaryRange = document.getElementById('formJobSalary').value.trim();
+      const description = document.getElementById('formJobDescription').value.trim();
+      const skillsStr = document.getElementById('formJobSkills').value.trim();
+      const minCGPA = document.getElementById('formJobMinCGPA').value;
+      const deptsStr = document.getElementById('formJobDepts').value.trim();
+      const minQualification = document.getElementById('formJobQual').value.trim();
+      const vacancies = document.getElementById('formJobVacancies').value;
+      const applicationDeadline = document.getElementById('formJobDeadline').value;
+      const status = document.getElementById('formJobStatus').value;
+
+      if (!title || !companyId || !location || !description || !applicationDeadline) {
+        alert('Please fill out all required fields marked with *');
+        return;
+      }
+
+      const payload = {
+        title,
+        companyId,
+        location,
+        employmentType,
+        salaryRange,
+        description,
+        requiredSkills: skillsStr ? skillsStr.split(',').map(s => s.trim()).filter(Boolean) : [],
+        minCGPA: parseFloat(minCGPA) || 0,
+        allowedDepartments: deptsStr ? deptsStr.split(',').map(d => d.trim()).filter(Boolean) : [],
+        minQualification,
+        vacancies: parseInt(vacancies) || 1,
+        applicationDeadline,
+        status
+      };
+
+      const btn = document.getElementById('saveJobBtn');
+      const text = document.getElementById('saveJobText');
+      const spinner = document.getElementById('saveJobSpinner');
+
+      btn.disabled = true;
+      text.classList.add('d-none');
+      spinner.classList.remove('d-none');
+
+      try {
+        if (id) {
+          // Update
+          const res = await apiCall(`/jobs/${id}`, 'PUT', payload);
+          if (res.success) showToast('Job listing updated successfully!', 'success');
+        } else {
+          // Create
+          const res = await apiCall('/jobs', 'POST', payload);
+          if (res.success) showToast('New job opportunity published!', 'success');
+        }
+        jobModal.hide();
+        await loadJobs();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        text.classList.remove('d-none');
+        spinner.classList.add('d-none');
+      }
+    }
+
+    window.deleteJob = async function(jobId) {
+      if (!confirm('Are you sure you want to delete this job listing? All associated student applications will also be deleted.')) {
+        return;
+      }
+
+      try {
+        const res = await apiCall(`/jobs/${jobId}`, 'DELETE');
+        if (res.success) {
+          showToast('Job listing deleted successfully.', 'success');
+          await loadJobs();
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>
